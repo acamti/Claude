@@ -1,6 +1,6 @@
 # Stack notes
 
-Per stack, only what general knowledge of it gets wrong: the user's preferences specific to that stack, and traps found while scaffolding. A stack without a section here follows the generic Scaffolding rules alone; a trap found on it becomes its section, proposed in the setup report.
+Per stack, only what general knowledge of it gets wrong: the user's preferences specific to that stack, and traps found while scaffolding. A stack without a section here follows the generic Scaffolding rules alone; a trap found on it is written up as its section in the plugin suggestion file.
 
 ## .NET
 

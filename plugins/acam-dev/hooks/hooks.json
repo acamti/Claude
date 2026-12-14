@@ -12,7 +12,6 @@
     ],
     "SubagentStart": [
       {
-        "matcher": ":([a-z-]+-)?(developer|reviewer|tester)$",
         "hooks": [
           {
             "type": "command",

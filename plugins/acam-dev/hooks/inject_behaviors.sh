@@ -2,9 +2,8 @@
 # Usage: sh inject_behaviors.sh [subagent]
 #
 # A SessionStart hook's plain stdout becomes context, so every session in a project with this plugin attached
-# starts with the mandatory coding behaviors. SessionStart context never reaches subagents, so coding agents
-# (an agent named <plugin>:developer, reviewer, or tester, or ending in -developer, -reviewer, or -tester) get
-# the same text as SubagentStart JSON additionalContext.
+# starts with the mandatory coding behaviors. SessionStart context never reaches subagents, so every subagent
+# gets the same text as SubagentStart JSON additionalContext.
 #
 # hooks.json starts this script through a command that sh and PowerShell both parse: Claude Code runs it in
 # Git Bash or sh, and in PowerShell on Windows without Git for Windows, whose branch prints a warning instead.

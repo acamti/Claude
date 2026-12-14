@@ -13,8 +13,9 @@ Each topic must end with a concrete, confirmed answer. Ask with `AskUserQuestion
 | 7 | Data | Per code base: storage needed or none; for a database, its engine, new or existing, expected volume, and whether it holds sensitive or personal data |
 | 8 | Auth & integrations | Login method (none, local, Entra ID, OAuth…); external APIs and services, and who owns their credentials |
 | 9 | Participants | Who works on it (the user, Claude, others) and each one's role |
-| 10 | Timeline & language | Milestones with target dates; UI language(s) and i18n |
-| 11 | `.docker` | Per code base: nothing, Dockerfile only, or Dockerfile + `compose.yaml` |
-| 12 | Stack options | Per code base, the choices that change scaffolding: test framework (MSTest, xUnit, NUnit; Vitest, Jest; pytest…), and the stack's own (.NET: the `AssemblyName` and `RootNamespace` prefix; .NET API: controllers or minimal API) |
+| 10 | License | None (all rights reserved) or a license by SPDX id (MIT, Apache-2.0, GPL-3.0…), and the copyright holder's name |
+| 11 | Timeline & language | Milestones with target dates; UI language(s) and i18n |
+| 12 | `.docker` | Per code base: nothing, Dockerfile only, or Dockerfile + `compose.yaml` |
+| 13 | Stack options | Per code base, the choices that change scaffolding: test framework (MSTest, xUnit, NUnit; Vitest, Jest; pytest…), and the stack's own (.NET: the `AssemblyName` and `RootNamespace` prefix; .NET API: controllers or minimal API) |
 
 Then write the draft brief (scratchpad `project-brief.md`): one short section per topic. Show it to the user and iterate until they approve it.

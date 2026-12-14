@@ -15,7 +15,7 @@ Turn the session's folder into a ready-to-code project: an approved brief, and e
 - Existing `CLAUDE.md` and `.claude/settings.json` content stays as written; this skill adds its sections to `CLAUDE.md` around it.
 - Git is the user's: no `git init`, commit, branch, or remote. A `.gitignore` is written only when `<Project>` is a git repo.
 - Databases and hosting are provisioned outside this skill: the brief records the need, and the report asks the user for what the code must receive.
-- No `LICENSE` file. No placeholder classes or empty domain code: only the files the toolchain needs to build, run, and test.
+- No placeholder classes or empty domain code: only the files the toolchain needs to build, run, and test.
 
 ## Procedure
 
@@ -26,7 +26,8 @@ Turn the session's folder into a ready-to-code project: an approved brief, and e
 5. **Scaffold** each code base (Scaffolding), then add the standard files (Folder layout).
 6. **Docs** — from the brief, write each code base's README with `acam-dev:documentation` (its README format; a database the brief needs is listed with "connection details to come" until the user supplies them), and the CLAUDE.md files (Claude structure).
 7. **Verify** each code base: build, run its tests, and start it once (stop it after it serves). A code base needing a database without its connection details yet: build and test only. Fix until clean; return to step 5 for any scaffold gap.
-8. **Report** — code base paths; each database the brief needs, with what the user must supply (host, port, database name, user, and where the secret goes: the gitignored file or secret store the code reads); and each stack trap hit during steps 5–7 written as a ready-to-paste section for `stack-notes.md`, to propose to the plugin's maintainer.
+8. **Plugin suggestions** — when steps 1–7 hit a stack trap or an instruction of this plugin that was wrong, missing, or unclear, write `<Project>/acam-dev-plugin-suggestion.md`: one section per problem with what happened, the plugin file concerned, and the suggested fix (a stack trap as a ready-to-paste section for `stack-notes.md`).
+9. **Report** — code base paths; each database the brief needs, with what the user must supply (host, port, database name, user, and where the secret goes: the gitignored file or secret store the code reads); and, when step 8 wrote the suggestion file, its path, with the suggestion to open an issue from it in the plugin's repository.
 
 ## Architecture styles
 
@@ -58,6 +59,8 @@ Every stack follows these rules, with the stack's own conventions from general k
 |---|---|
 | One | `<Project>` itself |
 | Several | `<Project>/<Spec>` each, `<Spec>` from the brief (`Api`, `Web`, `Collector`) |
+
+`<Project>/LICENSE`, once for the whole project, holds the full standard text of the brief's license with the current year and the copyright holder; a brief with no license gets no `LICENSE` file.
 
 Per code base:
 

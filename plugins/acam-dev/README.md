@@ -1,0 +1,54 @@
+# acam-dev
+
+Claude Code plugin for software development projects, in any language.
+
+- **Coding behaviors**, injected into every session and every subagent: test-first work (TDD), a testing standard, design principles, documentation kept true to the code, no comments by default, `.editorconfig` compliance, the Boy Scout Rule, and secrets kept out of committed files.
+- **Skills**, loaded by Claude before the work they cover:
+
+| Skill | Covers |
+|---|---|
+| `acam-dev:tdd` | Red, green, refactor on every change to production code |
+| `acam-dev:testing` | How each test is named, written, and organized |
+| `acam-dev:design-principles` | How code is designed and placed in the architecture |
+| `acam-dev:documentation` | README, CLAUDE.md, architecture and decision docs |
+| `acam-dev:new-project-setup` | Interview, scaffolding, and docs of a new project (`/acam-dev:new-project-setup`) |
+
+## Requirements
+
+- [Claude Code](https://claude.com/claude-code).
+- Windows: [Git for Windows](https://git-scm.com/downloads/win), whose `sh` runs the plugin's hook. A session started without it shows a warning asking to install it.
+
+## Installation
+
+1. Clone this repository:
+
+   ```sh
+   git clone <repository URL>
+   ```
+
+2. In Claude Code, add the marketplace held in the clone's `plugins` folder, then install the plugin:
+
+   ```
+   /plugin marketplace add <clone path>/plugins
+   /plugin install acam-dev@acamti
+   ```
+
+   Install it for each development project (project scope) rather than for your user account: its behaviors then apply only to code projects.
+
+3. Start a new session in the project. Its first context holds the coding behaviors.
+
+To update, run `git pull` in the clone, then `/plugin marketplace update acamti`.
+
+## Starting a new project
+
+In an empty project folder, run `/acam-dev:new-project-setup`. Claude interviews you to an approved brief (purpose, scope, stack, architecture, data, license…), shows each code base's folder tree for confirmation, scaffolds it on the latest stable SDKs, writes its README and CLAUDE.md, then builds, tests, and starts it once.
+
+When the setup hits a problem in the plugin itself (a stack trap, a wrong or missing instruction), it writes `acam-dev-plugin-suggestion.md` at the project root. Open an issue with it in this repository, or adapt your own copy of the plugin.
+
+## Project rules
+
+A project's `CLAUDE.md` adds its own specifics to the behaviors: build, test, and run commands, its architecture rule, and sanctioned exceptions.
+
+## License
+
+[MIT](LICENSE)
