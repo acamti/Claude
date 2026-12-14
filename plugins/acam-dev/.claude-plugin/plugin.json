@@ -2,7 +2,7 @@
   "name": "acam-dev",
   "description": "Coding behaviors every dev project follows, injected into each session (TDD, testing standard, design principles, documentation, comments, .editorconfig, Boy Scout Rule, secrets), and the setup of a new project on its stack and architecture style.",
   "author": {
-    "name": "Manuel Mayer"
+    "name": "ACAM Services et Conseils TI inc."
   },
   "license": "MIT"
 }

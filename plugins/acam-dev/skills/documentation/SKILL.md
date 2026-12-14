@@ -19,7 +19,7 @@ Docs are plain Markdown in the code base's repo, written for developers and AI a
 
 ## The doc map
 
-A new project's map, seeded by `new-project-setup`:
+A new project's map, seeded by `new-dev-project-setup`:
 
 ```markdown
 - Docs:

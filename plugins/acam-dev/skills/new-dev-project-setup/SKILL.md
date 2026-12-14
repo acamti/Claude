@@ -1,11 +1,11 @@
 ---
-name: new-project-setup
-description: Set up a new dev project in the session's folder — interview the user to an approved brief, create each code base's folders, scaffold it on its stack and architecture style with the latest SDKs, and write the README and CLAUDE.md content. Use whenever the user runs /acam-dev:new-project-setup or asks to set up, bootstrap, or scaffold a new dev project, app, API, or front end.
+name: new-dev-project-setup
+description: Set up a new dev project in the session's folder — interview the user to an approved brief, create each code base's folders, scaffold it on its stack and architecture style with the latest SDKs, and write the README and CLAUDE.md content. Use whenever the user runs /acam-dev:new-dev-project-setup or asks to set up, bootstrap, or scaffold a new dev project, app, API, or front end.
 ---
 
 # New project setup
 
-Turn the session's folder into a ready-to-code project: an approved brief, and every code base scaffolded so that it builds and opens in any IDE. `<skill dir>` = `${CLAUDE_PLUGIN_ROOT}/skills/new-project-setup`; `<Project>` = the session's root folder.
+Turn the session's folder into a ready-to-code project: an approved brief, and every code base scaffolded so that it builds and opens in any IDE. `<skill dir>` = `${CLAUDE_PLUGIN_ROOT}/skills/new-dev-project-setup`; `<Project>` = the session's root folder.
 
 ## Hard rules
 

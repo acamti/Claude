@@ -1,9 +1,9 @@
 {
   "name": "acamti",
   "owner": {
-    "name": "Manuel Mayer"
+    "name": "ACAM Services et Conseils TI inc."
   },
-  "description": "Manuel's Claude Code plugins for software development.",
+  "description": "Claude Code plugins for software development.",
   "plugins": [
     {
       "name": "acam-dev",
