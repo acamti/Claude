@@ -1,0 +1,14 @@
+{
+  "name": "acamti",
+  "owner": {
+    "name": "Manuel Mayer"
+  },
+  "description": "Manuel's Claude Code plugins for software development.",
+  "plugins": [
+    {
+      "name": "acam-dev",
+      "source": "./acam-dev",
+      "description": "Coding behaviors every dev project follows, injected into each session (TDD, testing standard, design principles, documentation, comments, .editorconfig, Boy Scout Rule, secrets), and the setup of a new project on its stack and architecture style."
+    }
+  ]
+}

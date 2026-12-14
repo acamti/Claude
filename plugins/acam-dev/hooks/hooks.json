@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo --% >/dev/null;: ' | out-null\n<#'\nsh \"${CLAUDE_PLUGIN_ROOT}/hooks/inject_behaviors.sh\"\nexit $?\n#>\nWrite-Output 'acam-dev: Git for Windows is missing, so the coding behaviors of this plugin are not loaded. Before anything else, tell the user to install Git for Windows (https://git-scm.com/downloads/win) and start a new session.'"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": ":([a-z-]+-)?(developer|reviewer|tester)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo --% >/dev/null;: ' | out-null\n<#'\nsh \"${CLAUDE_PLUGIN_ROOT}/hooks/inject_behaviors.sh\" subagent\nexit $?\n#>\nWrite-Output '{\"hookSpecificOutput\": {\"hookEventName\": \"SubagentStart\", \"additionalContext\": \"acam-dev: Git for Windows is missing, so the coding behaviors of this plugin are not loaded. Before anything else, tell the user to install Git for Windows (https://git-scm.com/downloads/win) and start a new session.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}
