@@ -8,7 +8,7 @@ The `skills` folder holds user-level skills, available in every session of every
 
 | Skill | Purpose |
 |---|---|
-| [claude-authoring](skills/claude-authoring/SKILL.md) | Create, modify, or review a project's CLAUDE.md files |
+| [claude-authoring](skills/claude-authoring/SKILL.md) | Create, modify, or review a project's CLAUDE.md, CLAUDE.local.md, and `.claude/rules/` files |
 | [skill-authoring](skills/skill-authoring/SKILL.md) | Write, modify, or review a Claude Code skill |
 
 `pwsh skills/install.ps1` links each of them into `~/.claude/skills` (a junction on Windows, a symlink elsewhere), so an edit in the repo reaches every session at once. Re-run it after adding, renaming, or removing a skill.
