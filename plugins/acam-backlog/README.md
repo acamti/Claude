@@ -32,24 +32,20 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 
 ## Installation
 
-1. Clone this repository:
-
-   ```sh
-   git clone <repository URL>
-   ```
-
-2. In Claude Code, add the marketplace held in the clone's `plugins` folder, then install the plugin:
+1. In Claude Code, add the `acamti` marketplace from this repository's HTTPS clone URL, then install the plugin:
 
    ```
-   /plugin marketplace add <clone path>/plugins
+   /plugin marketplace add <repository URL>
    /plugin install acam-backlog@acamti
    ```
 
    Install it for each development project (project scope).
 
+2. Turn on auto-update: in `/plugin`, open the **Marketplaces** tab, select `acamti`, and turn auto-update on. Each new version then reaches the project on its own.
+
 3. In the project, run `/acam-backlog:backlog-setup`. Claude asks for the tracker, writes `.claude/backlog.json`, and sets up the backlog.
 
-To update, run `git pull` in the clone, then `/plugin marketplace update acamti`.
+Without auto-update, `/plugin marketplace update acamti` fetches the latest version.
 
 ## Notifications
 

@@ -23,24 +23,20 @@ Claude Code plugin for software development projects, in any language.
 
 ## Installation
 
-1. Clone this repository:
-
-   ```sh
-   git clone <repository URL>
-   ```
-
-2. In Claude Code, add the marketplace held in the clone's `plugins` folder, then install the plugin:
+1. In Claude Code, add the `acamti` marketplace from this repository's HTTPS clone URL, then install the plugin:
 
    ```
-   /plugin marketplace add <clone path>/plugins
+   /plugin marketplace add <repository URL>
    /plugin install acam-dev@acamti
    ```
 
    Install it for each development project (project scope) rather than for your user account: its behaviors then apply only to code projects.
 
+2. Turn on auto-update: in `/plugin`, open the **Marketplaces** tab, select `acamti`, and turn auto-update on. Each new version then reaches the project on its own.
+
 3. Start a new session in the project. Its first context holds the coding behaviors.
 
-To update, run `git pull` in the clone, then `/plugin marketplace update acamti`.
+Without auto-update, `/plugin marketplace update acamti` fetches the latest version.
 
 ## Starting a new project
 

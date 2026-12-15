@@ -15,9 +15,22 @@ The `skills` folder holds user-level skills, available in every session of every
 
 ## Plugins
 
-The `plugins` folder is the `acamti` plugin marketplace.
+This repository is the `acamti` plugin marketplace: its manifest is `.claude-plugin/marketplace.json`, and each plugin lives in `plugins/<plugin>`.
 
 | Plugin | Purpose |
 |---|---|
 | [acam-dev](plugins/acam-dev/README.md) | Coding behaviors for development projects, and the setup of a new project |
-| [acam-backlog](plugins/acam-backlog/README.md) | A development project's backlog in OpenProject, Azure DevOps, or markdown files, from a need's writing to its delivery |
+| [acam-backlog](plugins/acam-backlog/README.md) | A development project's backlog in OpenProject, Azure DevOps, a Gitea or GitHub repository's issues, or markdown files, from a need's writing to its delivery |
+
+### Installation
+
+Add the marketplace from this repository's HTTPS clone URL, then install a plugin for each project that uses it:
+
+```
+/plugin marketplace add <repository URL>
+/plugin install <plugin>@acamti
+```
+
+In `/plugin`, the **Marketplaces** tab turns auto-update on for `acamti`; each new plugin version then reaches every project on its own. A plugin reaches users only when its `version` in `plugins/<plugin>/.claude-plugin/plugin.json` changes. Each plugin's README covers its requirements and first steps.
+
+A marketplace added from a local path instead (`/plugin marketplace add <clone path>`) reads the plugins straight from the clone: edits apply at the next session, or after `/reload-plugins`, which suits developing a plugin before publishing it.
