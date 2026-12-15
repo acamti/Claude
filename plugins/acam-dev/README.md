@@ -2,7 +2,7 @@
 
 Claude Code plugin for software development projects, in any language.
 
-- **Coding behaviors**, injected into every session and every subagent: test-first work (TDD), a testing standard, design principles, documentation kept true to the code, no comments by default, `.editorconfig` compliance, the Boy Scout Rule, and secrets kept out of committed files.
+- **Coding behaviors**, injected into every session and every subagent: test-first work (TDD), a testing standard, design principles, documentation kept true to the code, no comments by default, `.editorconfig` compliance, the Boy Scout Rule, secrets kept out of committed files, architecture and change reviews, and manual tests in the running app.
 - **Skills**, loaded by Claude before the work they cover:
 
 | Skill | Covers |
@@ -11,6 +11,9 @@ Claude Code plugin for software development projects, in any language.
 | `acam-dev:testing` | How each test is named, written, and organized |
 | `acam-dev:design-principles` | How code is designed and placed in the architecture |
 | `acam-dev:documentation` | README, CLAUDE.md, architecture and decision docs |
+| `acam-dev:architecture-review` | The design direction for an upcoming change, before it is planned |
+| `acam-dev:change-review` | Review of a branch, commit range, or uncommitted work against the behaviors |
+| `acam-dev:manual-test` | Manual and exploratory test of a change in the running app |
 | `acam-dev:new-dev-project-setup` | Interview, scaffolding, and docs of a new project (`/acam-dev:new-dev-project-setup`) |
 
 ## Requirements

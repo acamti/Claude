@@ -1,0 +1,6 @@
+# Resolving a missing input
+
+Read by `acam-backlog:develop-story`, `acam-backlog:review-story`, and `acam-backlog:test-story` when the user left out the branch or the item. Ask for every missing input in one round, before anything else.
+
+- **Branch** — never taken from the checked-out one. Ask with `AskUserQuestion`, offering the most recently committed branches other than the integration branch (`integration-branch.md`, beside this file; `git for-each-ref --sort=-committerdate --count=6 --format='%(refname:short)' refs/heads refs/remotes/origin`). Given but found neither locally nor on `origin`: ask again, showing `git branch -a --list '*<part of the name>*'`; develop-story also offers to create it from the integration branch.
+- **Item** — read from the branch name when it leaves no doubt: the name clearly marks one number as the item's id (`feature/48-open-repo`, `fix/90-crlf`, `story-48`, `us48/cli`, `48_ouvrir-depot`), with no other number that could be it (`fix/v2-48`, `feature/2026-10-repo` are doubtful), and `python "<plugin root>/scripts/tracker.py" show <number>` (`<plugin root>`: the folder holding this file's `shared` folder) shows a `User story`, or a `Bug` whose `PARENT` is no `User story`. Say in chat which id the branch gave. Otherwise, or when the given id is neither, ask for it. A Bug under a story is handled through that story.

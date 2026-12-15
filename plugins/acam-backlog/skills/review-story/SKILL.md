@@ -1,0 +1,59 @@
+---
+name: review-story
+description: Run the change review of a branch for one user story, or one Bug under no story, against the item and the project's coding practice, confirm its tests are green, and file its findings in the project's backlog tracker (OpenProject, Azure DevOps, or files in the repo), in the project's language. Use whenever the user asks to review, check, or audit a branch, its changes, or the work of a coding session for a story or Bug of the backlog. It is the review phase of acam-backlog:deliver-story, loaded by its story-reviewer agent.
+argument-hint: "<branch> [story or Bug id] [previous review Bug id or sha]"
+---
+
+# Review story
+
+Review a branch's whole change for one item and file every finding left together in the tracker. The item is a user story, or a **standalone Bug**: a Bug whose `PARENT` is no `User story`. This skill reads the review's inputs from the tracker and files its outcome there; how to review follows the coding practice in context.
+
+## Hard rules
+
+- **Inputs: the branch to review and the developed item**, plus the previous review when there is one. A missing branch or item: read `${CLAUDE_PLUGIN_ROOT}/shared/inputs.md` and resolve it before anything else.
+- **Code reaches the test only through development and review.** A commit the review makes itself that touches an executable statement, a test, a config, or a build file is a finding of this review (`Rule`: changed in review, needs a development and a new review), so the next round covers it.
+- **One review, one filing**, holding every finding left after the review's fixes, made without asking for approval: on a story, one Bug under it; on a standalone Bug, one `**Findings**` comment on it, never a new Bug. Naming the item for the review is the user's approval for that filing in any status, and for committing and pushing the review's fixes when the project's git rule allows. A defect or design debt in code the change doesn't touch is no finding: it gets its own Bug under Ownership (backlog rules), so the filing stays about the branch. No finding left and green tests: nothing filed, say so in chat. The format is Findings format below, not `acam-backlog:bug`'s one-divergence format, and it needs no interview.
+- Every finding cites the rule it breaks with its source, the item criterion it contradicts, or, for a defect outside both, the evidence that shows it.
+
+## Procedure
+
+1. **Inputs** — resolve them (Hard rules). Run `git fetch --prune origin`; the ref is the local `<branch>` when it exists, else `origin/<branch>`. Find `<base>` with `${CLAUDE_PLUGIN_ROOT}/shared/integration-branch.md`.
+2. **Item** — run `python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>` (a command stopping on `.claude/backlog.json`, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`): project identifier, type, status, parent, description, comments, children. Collect:
+   - the criteria: a story's `Expected functionality`, `Acceptance criteria`, and Tasks with their design directions; a standalone Bug's `Expected result` reached from its `Starting point` and `Steps`, its findings, and the work its `**Delivered**` comments list under `Added`;
+   - the item's last `**Green suite**` comment: the developer's test result at its sha;
+   - on a re-review: the previous review's sha (the given one, or the review Bug's `<sha HEAD>` from its Source line) and its findings (its Bug, or its `**Findings**` comment), and on a standalone Bug the findings its `**Delivered**` comments answer `dismissed`, with their reasons.
+3. **Review** — run a change review of `<branch>` against `<base>` (a re-review: since the previous review's sha) by the coding practice in context, giving it what step 2 collected:
+   - the criteria the change answers to: behavior contradicting a story's criterion or a standalone Bug's `Expected result`, code beyond the item and its Tasks, and a Task's design direction not followed with no reason in its `**Delivered**` comment are findings; on a story, a criterion the change doesn't touch yet is no finding, since another Task may cover it;
+   - on a re-review, the previous findings and the reasons of the dismissed ones: one not fixed, or dismissed for a reason that doesn't hold in the code, is a finding again;
+   - the `**Green suite**` as the test result vouched for at its sha; a failed build or a red or skipped test at the reviewed HEAD is a finding;
+   - the commit message of its fixes: `Review: <what is fixed> (#<item id>)` (`Review` per `${CLAUDE_PLUGIN_ROOT}/shared/language.md`, the rest in the project's language), committed and pushed when the git rule allows. Every later `<sha HEAD>` is the HEAD after that commit.
+4. **File** — none left and tests green: report that in chat, with each fix. Otherwise, in Findings format, most severe first:
+   - story: write `<scratchpad>/review-bug.json`, run `python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create bug <scratchpad>/review-bug.json`, and give the user the Bug's subject, URL, one line per finding, and one per fix;
+   - standalone Bug: write `<scratchpad>/findings.md`, run `python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <bug id> <scratchpad>/findings.md`, and give the user the Bug's URL, one line per finding, and one per fix.
+
+## Findings format
+
+Strict. All text in the project's language, labels and markers per `shared/language.md`; code, paths, commands, and quoted messages verbatim. On a story, `review-bug.json`, with the story id from step 2:
+
+```json
+{"parent": <story id>, "confirmed": true, "subject": "Code review of branch <branch>: <n> findings", "description": "..."}
+```
+
+Its description, and on a standalone Bug the whole of `findings.md`, in CommonMark. It opens with one of the two first lines below: `**Source**` on a story, `**Findings**` on a standalone Bug:
+
+```markdown
+**Source** code review — story #<id>, branch `<branch>` (`<sha HEAD>`), base: `<base>` (`<sha merge-base>`); uncommitted changes included: <yes | no>; re-review since `<sha>` (#<id> when the previous review has a Bug; re-review only)
+**Findings** — code review · `<sha HEAD>` — branch `<branch>`, base: `<base>` (`<sha merge-base>`); uncommitted changes included: <yes | no>; re-review since `<sha>` (re-review only)
+
+### Starting point
+<n> commits, <n> files changed. Tests: `<command>` — <n> passed, <n> failed, <n> skipped (the developer's green suite at `<sha>`, when the review took its counts). Fixed in the review: <n> (`<sha>`) | none.
+
+### Findings
+
+#### 1. <short title of the finding>
+- **Rule**: <the rule and its source (skill and section, `CLAUDE.md`, convention) | story #<id> criterion | Bug #<id> expected result | Task #<id> design direction | obvious defect>
+- **Location**: `<path>:<line>` (commit `<sha>` | uncommitted)
+- **Actual result**: <what the code does, with the input that shows it, or the failing test's output>
+- **Expected result**: <what it must do> *Source: <rule, documentation, story criterion, Bug's expected result>*
+- **Impact**: <who or what is affected, severity>
+```

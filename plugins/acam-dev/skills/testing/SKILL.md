@@ -9,7 +9,7 @@ Which behaviors get a test in a dev project, and how each test is written. The p
 
 ## Hard rules
 
-- **Integration and functional tests are written only when the work being implemented asks for them or the user does.**
+- **Integration tests are written whenever the change calls for one (Integration and functional tests); functional tests only when the work being implemented asks for them or the user does.**
 - **A test touches a real counterpart only when every effect it has is reversible**: a disposable instance the test creates and destroys (database container, temporary git repo, temporary directory). Shared or live systems (shared databases and services, any external API) are never touched by a test. When a counterpart can't run disposable, that test is not written: report it to the user.
 - No snapshot tests: they assert that output changed, not that it is correct.
 - No fixed delays (`sleep`, `setTimeout`, `Thread.Sleep`) to wait for async work; await it, or use the framework's wait-until helper (`findBy*`, `waitFor`).
@@ -59,7 +59,11 @@ Each behavior is tested once, where it lives; a test that repeats another's cove
 
 ## Integration and functional tests
 
-Written when the work asks for them, after the code they exercise exists.
+An integration test is written when the change:
+- adds an adapter to an external system (repository, external API client, CLI runner) or changes an existing adapter's contract: the adapter's tests against its real counterpart;
+- fixes a bug whose cause sits between components, where unit tests with doubles can't reproduce it: the bug's reproducing test is an integration test.
+
+A functional test is written when the work or the user asks for it. Both come after the code they exercise exists, except a bug's reproducing test, which comes first (`acam-dev:tdd`, Bug fix).
 
 | Kind | Exercises | Runs for real | Faked |
 |---|---|---|---|

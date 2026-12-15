@@ -20,3 +20,4 @@ The `plugins` folder is the `acamti` plugin marketplace.
 | Plugin | Purpose |
 |---|---|
 | [acam-dev](plugins/acam-dev/README.md) | Coding behaviors for development projects, and the setup of a new project |
+| [acam-backlog](plugins/acam-backlog/README.md) | A development project's backlog in OpenProject, Azure DevOps, or markdown files, from a need's writing to its delivery |

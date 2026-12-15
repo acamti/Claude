@@ -1,0 +1,102 @@
+"""The backlog's one entry point, on the project and tracker of .claude/backlog.json (shared/config.md).
+
+Usage: python tracker.py <verb> ...
+  Setup (backlog-setup)
+    init "<project name>"                   # files tracker: creates the backlog branch, or attaches the existing one
+    check                                  # config, token, project, mapping: the project's name and URL, then
+                                            # each mapped name the tracker lacks (MISSING, exit 1), else MAPPING OK
+    describe <description.md>               # replaces the project description
+    versions <versions.json>                # creates the versions missing ([{"name", "due", "description"}])
+  New items (epic, user-story, bug, task)
+    context [<epic id>]                     # description, versions, Epics with their stories and Bugs, the Epic's text
+    create <epic|story|bug|task> <spec.json>
+        spec: one object or a list: {"subject", "description", "version" (optional; a Task takes its parent's),
+              "parent" (an Epic or story id; required for a Task, none for an Epic),
+              "confirmed": true only when the user approved a parent in a locked status}
+  Delivery (develop-story, review-story, test-story, deliver-story)
+    show <id>                               # project, type, status, version, parent, URL, description, comments
+                                            # (deliver-story's **Delivery** ones left out), children
+    state <id>                              # status, parent, last Delivery and review comments, round limit,
+                                            # open Findings, own hold, children (On hold: ANSWERED/WAITING)
+    status <id> "<status>" [<comment.md>]   # sets the status and its dates, then adds the comment if given
+    comment <id> <comment.md>               # adds a comment
+  Whole project (backlog)
+    load <out_dir> [--titles]               # every item -> <out_dir>/backlog.md, saves the snapshot
+    changes <out_dir>                       # since the snapshot -> <out_dir>/backlog-changes.md
+    update <changes.json> [--confirmed <id>,<id>]   # guarded edits; one refusal applies nothing
+    order <id>,<id>,...                     # puts these cards first, in this order, in each board column holding them
+  Ranking (prioritize-backlog)
+    ranking <out_dir>                       # items to rank, dependencies, current order -> <out_dir>/backlog-ranking.md
+    rank <plan.json>                        # priorities, new dependencies, then the whole order
+    place <place.json>                      # priorities, new dependencies, then one item's slot
+"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
+def _json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        sys.exit(f"{path}: {e}")
+
+
+def _id(text):
+    if not text.lstrip("#").isdigit():
+        sys.exit(f"'{text}' is not an item id\n{__doc__}")
+    return int(text.lstrip("#"))
+
+
+def main(args):
+    verb, rest = (args[0], args[1:]) if args else (None, [])
+    n = len(rest)
+    if verb in ("init", "check", "describe", "versions"):
+        from backlog import setup
+        if verb == "init" and n == 1:
+            return setup.init(rest[0])
+        if verb == "check" and n == 0:
+            return setup.check()
+        if verb == "describe" and n == 1:
+            return setup.describe(Path(rest[0]).read_text(encoding="utf-8"))
+        if verb == "versions" and n == 1:
+            return setup.versions(_json(rest[0]))
+    elif verb in ("context", "create"):
+        from backlog import create
+        if verb == "context" and n <= 1:
+            return create.context(_id(rest[0]) if rest else None)
+        if verb == "create" and n == 2 and rest[0] in create.KINDS:
+            return create.create(rest[0], _json(rest[1]))
+    elif verb in ("show", "state", "status", "comment"):
+        from backlog import delivery
+        if verb in ("show", "state") and n == 1:
+            return getattr(delivery, verb)(_id(rest[0]))
+        if verb == "status" and n in (2, 3):
+            return delivery.status(_id(rest[0]), *rest[1:])
+        if verb == "comment" and n == 2:
+            return delivery.comment(_id(rest[0]), rest[1])
+    elif verb in ("load", "changes", "update", "order"):
+        from backlog import project
+        if verb == "load" and n in (1, 2) and rest[1:] in ([], ["--titles"]):
+            return project.load(rest[0], rest[1:] == ["--titles"])
+        if verb == "changes" and n == 1:
+            return project.changes(rest[0])
+        if verb == "update" and (n == 1 or (n == 3 and rest[1] == "--confirmed")):
+            return project.update(_json(rest[0]), {_id(k) for k in rest[2].split(",")} if n == 3 else set())
+        if verb == "order" and n == 1:
+            from trackers import backend
+            return backend.order([_id(k) for k in rest[0].split(",")])
+    elif verb in ("ranking", "rank", "place"):
+        from backlog import ranking
+        if verb == "ranking" and n == 1:
+            return ranking.context(rest[0])
+        if verb in ("rank", "place") and n == 1:
+            return getattr(ranking, verb)(_json(rest[0]))
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main(sys.argv[1:])

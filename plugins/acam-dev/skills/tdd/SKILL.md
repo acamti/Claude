@@ -45,7 +45,7 @@ When the work changes what existing code does, its tests change first, as the re
 
 ### Bug fix
 
-Start with a test that reproduces the bug and fails, then fix it through the cycle. When the work says the cause sits between components, that test is an integration test.
+Start with a test that reproduces the bug and fails, then fix it through the cycle. When the cause sits between components, that test is an integration test (`acam-dev:testing`, Integration and functional tests).
 
 ### Refactoring existing code
 
