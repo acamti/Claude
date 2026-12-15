@@ -2,7 +2,7 @@
 
 Claude Code plugin that runs a development project's backlog in its tracker, from a need's writing to its testing.
 
-- **Trackers**: an OpenProject project, an Azure DevOps project, or markdown files on a `backlog` branch of the project's own git repository, chosen by the project's `.claude/backlog.json` (format: [shared/config.md](shared/config.md)).
+- **Trackers**: an OpenProject project, an Azure DevOps project, the issues of a Gitea repository, or markdown files on a `backlog` branch of the project's own git repository, chosen by the project's `.claude/backlog.json` (format: [shared/config.md](shared/config.md)).
 - **Delivery**: a story or a standalone Bug is planned, then developed, reviewed, and tested by hand by agents until it is Tested, every step and finding recorded in the tracker. How to develop, review, and test follows the coding practice in context.
 - **Skills**:
 
@@ -23,10 +23,11 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 ## Requirements
 
 - [Claude Code](https://claude.com/claude-code).
-- Python 3 on the `PATH` as `python`, which runs the plugin's scripts (standard library only).
-- Git, for the `files` tracker and for delivery branches.
-- Windows: [Git for Windows](https://git-scm.com/downloads/win), whose `sh` runs the plugin's hook. A session started without it shows a warning asking to install it.
+- Python 3.9 or later, callable as `python`, `python3`, or `py -3`; each session finds it. It runs the plugin's scripts on its standard library.
+- Git, for delivery branches; the `files` tracker needs git 2.31 or later, and 2.42 or later to create its backlog branch.
+- Windows: [Git for Windows](https://git-scm.com/downloads/win), whose `sh` runs the plugin's hook. Each session checks for it and asks the user to install it when it is missing.
 - For OpenProject or Azure DevOps: a project there and a command that prints an API token (`token_command` in `.claude/backlog.json`).
+- For Gitea: a repository with issues, issue dependencies, and the wiki enabled (and projects, for a board), on an instance whose API serves repository projects (Gitea 28 does), and a command that prints an access token with write access to it.
 
 ## Installation
 

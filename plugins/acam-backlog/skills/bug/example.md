@@ -7,13 +7,13 @@ In English; a project in another language writes the headings and labels as `sha
 Subject: `Staging a hunk fails on a CRLF file`
 
 ```markdown
-**Source** functional test — GitDeck v0.1.0 (commit `a1b2c3d`); Windows 11, Windows Terminal, git 2.56.0
+**Source** functional test — Brindle v0.1.0 (commit `a1b2c3d`); Windows 11, Windows Terminal, git 2.56.0
 
 ### Starting point
 A repository holding `notes.txt` with CRLF line endings, already committed, with `core.autocrlf=false`. The file is changed in two distant places (two hunks).
 
 ### Steps
-1. Run `gitdeck` in the repository.
+1. Run `brindle` in the repository.
 2. Select `notes.txt` in the « Unstaged » list.
 3. In the diff view, put the selection on the first hunk.
 4. Press `Space`.

@@ -1,6 +1,6 @@
 # Backlog ranking
 
-The rules that order a project's backlog, first = develop next, on the ranking board of `.claude/backlog.json` when the project has one, and set each item's Priority field to match. Items to rank are the User stories in a free status and the Bugs not under a User story; a Bug under a ranked story sits right after it. Used to rank the whole backlog (`acam-backlog:prioritize-backlog`) and to place one new item (`acam-backlog:user-story`, `acam-backlog:bug`). `<plugin root>` in its commands is the folder holding this file's `skills` folder.
+The rules that order a project's backlog, first = develop next, on the ranking board of `.claude/backlog.json` when the project has one, and set each item's Priority field to match. Items to rank are the User stories in a free status and the standalone Bugs; a Bug under a ranked story sits right after it. Used to rank the whole backlog (`acam-backlog:prioritize-backlog`) and to place one new item (`acam-backlog:user-story`, `acam-backlog:bug`). `<plugin root>` in its commands is the folder holding this file's `skills` folder.
 
 ## Rules
 
@@ -37,7 +37,7 @@ Then raise every prerequisite to the highest priority among the items depending 
 
 ## Place a new item
 
-Right after creating a User story, or a Bug not under a User story, place it in the ranking and give it its Priority, instead of leaving it at the bottom. The other items keep their order; the user reviews the placement on the board, or in chat without one.
+Right after creating a User story, or a standalone Bug, place it in the ranking and give it its Priority, instead of leaving it at the bottom. The other items keep their order; the user reviews the placement on the board, or in chat without one.
 
 1. **Load** with the Bash tool:
    ```bash

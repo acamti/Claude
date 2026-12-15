@@ -2,7 +2,8 @@
 
 Usage: python tracker.py <verb> ...
   Setup (backlog-setup)
-    init "<project name>"                   # files tracker: creates the backlog branch, or attaches the existing one
+    init "<project name>"                   # files: creates the backlog branch, or attaches the existing one;
+                                            # gitea: creates the labels and board the repository lacks
     check                                  # config, token, project, mapping: the project's name and URL, then
                                             # each mapped name the tracker lacks (MISSING, exit 1), else MAPPING OK
     describe <description.md>               # replaces the project description
@@ -30,8 +31,14 @@ Usage: python tracker.py <verb> ...
     rank <plan.json>                        # priorities, new dependencies, then the whole order
     place <place.json>                      # priorities, new dependencies, then one item's slot
 """
-import json
 import sys
+
+if sys.version_info < (3, 9):  # str.removeprefix and the rest of the scripts; this check parses on older Pythons
+    sys.exit("acam-backlog's scripts need Python 3.9 or later; this is %s (%s): install a newer one (python.org, "
+             "`brew install python`, or the system's package manager)" % (sys.version.split()[0], sys.executable))
+sys.dont_write_bytecode = True  # the plugin's folder stays free of __pycache__ (it holds the machine's paths)
+
+import json
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -39,8 +46,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def _json(path):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        sys.exit(f"{path}: {e}")
+
+
+def _text(path):
+    try:
+        return Path(path).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
         sys.exit(f"{path}: {e}")
 
 
@@ -60,7 +74,7 @@ def main(args):
         if verb == "check" and n == 0:
             return setup.check()
         if verb == "describe" and n == 1:
-            return setup.describe(Path(rest[0]).read_text(encoding="utf-8"))
+            return setup.describe(_text(rest[0]))
         if verb == "versions" and n == 1:
             return setup.versions(_json(rest[0]))
     elif verb in ("context", "create"):

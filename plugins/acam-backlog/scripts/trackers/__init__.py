@@ -5,7 +5,7 @@ import sys
 
 from config import CONFIG, CONFIG_DOC, PATH as CONFIG_PATH
 
-TRACKERS = ("openproject", "files", "azuredevops")
+TRACKERS = ("openproject", "files", "azuredevops", "gitea")
 
 if CONFIG.get("tracker") not in TRACKERS:
     sys.exit(f"{CONFIG_PATH}: tracker is {CONFIG.get('tracker')!r}; supported: {', '.join(TRACKERS)} ({CONFIG_DOC})")

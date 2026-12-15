@@ -1,12 +1,12 @@
 ---
 name: deliver-story
-description: "Deliver a user story, or a Bug under no story, of a dev project end to end, unattended: plan it, then loop agents that develop, review, and test it until it is Tested, resuming from its state in the tracker (OpenProject, Azure DevOps, or files in the repo) and git. Use whenever the user asks to develop, deliver, implement, build, code, fix, or work on a story or a Bug (\"develop story #48\", \"deliver #48\", \"fix bug #90\"), run the full pipeline on it, plan it, or resume a delivery."
+description: "Deliver a user story, or a standalone Bug, of a dev project end to end, unattended: plan it, then loop agents that develop, review, and test it until it is Tested, resuming from its state in the tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) and git. Use whenever the user asks to develop, deliver, implement, build, code, fix, or work on a story or a Bug (\"develop story #48\", \"deliver #48\", \"fix bug #90\"), run the full pipeline on it, plan it, or resume a delivery."
 argument-hint: <story or Bug id>
 ---
 
 # Deliver story
 
-Take one item from untouched to Tested with as little of the user as possible: plan it in one session, where they can answer, then deliver it from a fresh session that runs one fresh agent per phase (develop, review, test) and loops until the tester finds nothing and no finding is open. The test runs only on a branch whose last review found nothing (`review: no findings`), since code a review sends back changes before it ships and its test would be redone. The item is a user story, or a **standalone Bug**: a Bug whose parent is no `User story` (`PARENT none` or an Epic). A standalone Bug is its own unit of work: nothing is created under it, and every finding on it is a `**Findings**` comment on it, which the next development handles.
+Take one item from untouched to Tested with as little of the user as possible: plan it in one session, where they can answer, then deliver it from a fresh session that runs one fresh agent per phase (develop, review, test) and loops until the test passes and every finding is closed. The test runs only on a branch whose last review found nothing (`review: no findings`), since code a review sends back changes before it ships and its test would be redone. The item is a user story, or a **standalone Bug**: a Bug whose parent is no `User story` (`PARENT none` or an Epic). A standalone Bug is its own unit of work: nothing is created under it, and every finding on it is a `**Findings**` comment on it, which the next development handles.
 
 ## Hard rules
 
@@ -16,7 +16,7 @@ Take one item from untouched to Tested with as little of the user as possible: p
 - **Planning and delivery run in separate sessions.** A run that interviewed the user in Plan stops after it (Plan's last step); they start delivery in a fresh session, since every orchestrator turn re-reads the whole session and the interview would ride along in all of them.
 - **Fix rounds are capped**: 3, plus the rounds the user grants (Escalate). A round starts each time the developer runs after a finished review or test, since it then works on their findings (Bugs, or a standalone Bug's `**Findings**`). Every loop passes through Develop, so the cap bounds every run; only the user raises it, by a set number of rounds.
 - **The user is needed only for** a planning question, an escalation (Escalate), a preflight failure, or the interview of an item filed from an agent's `NOTE`. Everything else is decided here or by the agents. Once the first agent has started, every question to them is preceded by a notification (Notify) when the project configures one.
-- **Starting this skill approves**: the status moves the agents' skills make, with the dates and Epic closing `status` applies (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`), setting an interrupted In testing item back to Developed, the phase and `**Findings**` comments below, and the notifications (Notify), sent through the project's notifier without a draft.
+- **Starting this skill approves**: the status moves the agents' skills make, with the dates and Epic closing `status` applies (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`), setting an interrupted In testing item back to Developed, the phase and `**Findings**` comments below, and the notifications (Notify), sent directly through the project's notifier.
 - The item is never moved to Closed.
 - **Every run keeps a log** (Run log), created right after the item's id is known; a run that misbehaved is diagnosed from its log first. Never log a secret (token, password, `.env` value).
 

@@ -18,6 +18,8 @@ LINK = {"types": "type", "statuses": "status", "priorities": "priority"}  # a wo
 POSITION_STEP = 1024  # gap between board positions, so a later drag in the UI fits between two cards
 PAGE = 1000  # cards per board column read; the embedded results otherwise stop at the instance's default page size
 PAGE_SIZE = 500  # work packages per request; the instance caps larger pages
+HTTP_TIMEOUT = 60  # seconds per request: a large page takes a few; an unreachable host fails instead of hanging
+ERROR_SHOWN = 1000  # characters of an error response shown: enough for the instance's message, short in chat
 
 
 def _section():
@@ -41,7 +43,8 @@ def _section():
 def _token(command):
     r = run(command)
     if r.returncode or not r.stdout.strip():
-        sys.exit(f"openproject.token_command of {CONFIG_PATH} printed no token (exit {r.returncode}): {r.stderr.strip()[:500]}")
+        sys.exit(f"openproject.token_command of {CONFIG_PATH} printed no token (exit {r.returncode})"
+                 f"{': ' + r.stderr.strip()[:ERROR_SHOWN] if r.stderr.strip() else ''}. Run it in a terminal to see what it prints, then fix it")
     return r.stdout.strip()
 
 
@@ -59,14 +62,28 @@ _CONCEPT = {kind: {n: c for c, n in names.items()} for kind, names in NAMES.item
 def call(method, path, body=None):
     """path is an API path (/api/v3/...)."""
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(BASE + path, data=data, method=method,
-                                 headers={"Authorization": AUTH, "Content-Type": "application/json"})
+    token_hint = f"token rejected: check openproject.token_command in {CONFIG_PATH}"
     try:
-        with urllib.request.urlopen(req) as r:
-            return json.load(r) if r.status != 204 else None
+        req = urllib.request.Request(BASE + path, data=data, method=method,
+                                     headers={"Authorization": AUTH, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
+            text = r.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
-        hint = f" (token rejected: check openproject.token_command in {CONFIG_PATH})" if e.code == 401 else ""
-        sys.exit(f"{method} {path} -> {e.code}{hint}: {e.read().decode()[:1000]}")
+        hint = {401: f" ({token_hint})",
+                403: f" (the account of openproject.token_command needs permission for this in project {PROJECT})",
+                404: f" (check openproject.url and openproject.project in {CONFIG_PATH}, and that the token's "
+                     f"account is a member of the project)"}.get(e.code, "")
+        sys.exit(f"{method} {path} -> {e.code}{hint}: {e.read().decode('utf-8', errors='replace')[:ERROR_SHOWN]}")
+    except (OSError, ValueError) as e:  # URLError (DNS, refused, TLS), timeout, a URL without http(s)://
+        sys.exit(f"{method} {BASE}{path} failed ({getattr(e, 'reason', e)}): check openproject.url in {CONFIG_PATH}, "
+                 f"the network or VPN, and that the instance opens in a browser")
+    if not text.strip():
+        return None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        sys.exit(f"{method} {path} answered with a web page instead of JSON ({token_hint}, and that openproject.url "
+                 f"is the instance's base URL): {text[:ERROR_SHOWN]}")
 
 
 def _elements(path):

@@ -5,7 +5,7 @@ In English; a project in another language writes the headings and labels as `sha
 Subject: `Commit preparation`
 
 ```markdown
-**Objective** Let the developer compose a commit exactly as they want without leaving their terminal or GitDeck.
+**Objective** Let the developer compose a commit exactly as they want without leaving their terminal or Brindle.
 
 ### Users concerned
 - Developer preparing a commit in a local repository
@@ -41,7 +41,7 @@ Preparing a commit is the most frequent git operation of the day. Mixed commits 
 - Depends on Epic « Application foundation » (opening the repository, showing git errors).
 
 ### Done criteria
-- [ ] A commit holding only part of a file's changes is prepared and created without leaving GitDeck.
+- [ ] A commit holding only part of a file's changes is prepared and created without leaving Brindle.
 - [ ] After each action, the state shown matches `git status` and `git diff --cached`.
 - [ ] A git error during preparation is shown and leaves the repository in a consistent state.
 ```

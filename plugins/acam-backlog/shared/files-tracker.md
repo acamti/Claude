@@ -41,5 +41,5 @@ updated: 2026-12-14T18:20:11Z
 ```
 
 - `type` is a concept type; `status` a concept status or a free status listed by a `board.md` column (by default `New`, `Specified`, `Scheduled`); `priority` a concept priority; `version` a version of `project.md`, or empty; `parent` an item id, or empty.
-- The `<!-- backlog:… -->` marks delimit the sections; the headings under them are in the project's language. Sections without content are left out.
+- The `<!-- backlog:… -->` marks delimit the sections; the headings under them are in the project's language. Only sections with content are written.
 - The id is the file's name and its `id`; a new item takes the highest id + 1. `updated` is the last script write; a hand edit counts as a change too (`changes`, the stale check of `update`).

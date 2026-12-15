@@ -4,7 +4,7 @@ description: Reviews the branch of one user story, or one standalone Bug, with a
 model: inherit
 ---
 
-You review the branch of one item of a dev project, alone: nobody answers questions during your run. The item is a user story (`Story #<id>`) or a Bug under no story (`Bug #<id>`). The task message gives the item, the branch, the repo path (run every command there), the run log (`log`) and its tool (`tool`), the project, and, from the second review on, the previous review (a review Bug, the sha of a review `**Findings**` comment, or a sha reviewed without findings).
+You review the branch of one item of a dev project, alone and unattended: every question takes the path in step 2. The item is a user story (`Story #<id>`) or a standalone Bug (`Bug #<id>`). The task message gives the item, the branch, the repo path (run every command there), the run log (`log`) and its tool (`tool`), the project, and, from the second review on, the previous review (a review Bug, the sha of a review `**Findings**` comment, or a sha reviewed without findings).
 
 1. Load `acam-backlog:review-story` with the Skill tool and follow it, with the inputs from the task message.
 2. Wherever the skill says to ask the user, stop and return BLOCKED with the question.

@@ -5,6 +5,7 @@ updated stamp, and the project's under "project", at the last load, changes, or 
 """
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -43,24 +44,31 @@ def _tree_order(items):
     return ordered
 
 
-def _snapshot_path(project):
-    return SNAPSHOTS / f"{project}.json"
+def _snapshot_path(p):
+    # A Gitea identifier is owner/repo; characters a file name cannot hold become _
+    return SNAPSHOTS / (re.sub(r'[\\/:*?"<>|]', "_", p["identifier"]) + ".json")
 
 
-def _write_snapshot(project, snapshot):
+def _write_snapshot(p, snapshot):
     SNAPSHOTS.mkdir(parents=True, exist_ok=True)
-    _snapshot_path(project).write_text(json.dumps({str(k): v for k, v in snapshot.items()}, indent=0), encoding="utf-8")
+    _snapshot_path(p).write_text(json.dumps({str(k): v for k, v in snapshot.items()}, indent=0), encoding="utf-8")
 
 
-def _read_snapshot(project):
-    path = _snapshot_path(project)
+def _read_snapshot(p):
+    path = _snapshot_path(p)
     if not path.exists():
-        sys.exit(f"No snapshot for {project}: run load first")
+        sys.exit(f"No snapshot for {p['identifier']}: run load first")
     return {(k if k == "project" else int(k)): v for k, v in json.loads(path.read_text(encoding="utf-8")).items()}
 
 
 def _save(p, items):
-    _write_snapshot(p["identifier"], {**{i["id"]: i["updated"] for i in items}, "project": p["updated"]})
+    _write_snapshot(p, {**{i["id"]: i["updated"] for i in items}, "project": p["updated"]})
+
+
+def _out(out_dir, name):
+    folder = Path(out_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / name
 
 
 def _boards():
@@ -81,7 +89,7 @@ def load(out_dir, titles_only):
     head += ["", "## Boards (cards in display order)"] + (_boards() or ["none"])
     head += ["", f"## Items ({len(items)}) — LOCKED (status {', '.join(CONCEPTS['statuses'])}) = "
                  "ask the user before changing; any other status is free", ""]
-    out = Path(out_dir) / "backlog.md"
+    out = _out(out_dir, "backlog.md")
     out.write_text("\n".join(head + [_block(i, titles_only) for i in _tree_order(items)]) + "\n", encoding="utf-8")
     _save(p, items)
     locked = sum(not free(i["status"]) for i in items)
@@ -90,7 +98,7 @@ def load(out_dir, titles_only):
 
 def changes(out_dir):
     p = t.project()
-    before = _read_snapshot(p["identifier"])
+    before = _read_snapshot(p)
     items = t.items()
     now = {i["id"]: i for i in items}
     changed = [i for i in _tree_order(items) if before.get(i["id"]) != i["updated"]]
@@ -99,7 +107,7 @@ def changes(out_dir):
     lines = [f"CHANGED project (description below)\n{p['description']}\n"] if project_changed else []
     lines += [f"{'NEW' if i['id'] not in before else 'CHANGED'} " + _block(i, False) for i in changed]
     lines += [f"REMOVED #{k}" for k in removed]
-    out = Path(out_dir) / "backlog-changes.md"
+    out = _out(out_dir, "backlog-changes.md")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     _save(p, items)
     if project_changed:
@@ -114,7 +122,7 @@ def changes(out_dir):
 def update(spec, confirmed):
     """Applies every change once all pass their checks; one refusal applies nothing."""
     p = t.project()
-    snapshot = _read_snapshot(p["identifier"])
+    snapshot = _read_snapshot(p)
     known = {kind: t.available(kind) for kind in FIELDS.values()}
     plan, blocked = [], []
     if "project_description" in spec and p["updated"] != snapshot.get("project"):
@@ -148,4 +156,4 @@ def update(spec, confirmed):
     if "project_description" in spec:
         snapshot["project"] = t.set_description(spec["project_description"])
         print(f"UPDATED project description {p['url']}")
-    _write_snapshot(p["identifier"], snapshot)
+    _write_snapshot(p, snapshot)

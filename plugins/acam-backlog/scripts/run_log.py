@@ -9,8 +9,13 @@ Usage:
 Files live under %LOCALAPPDATA%\\claude-backlog\\deliver-story\\<project>\\story-<id>\\ (~/.local/state/... elsewhere),
 outside every repo.
 """
-import os
 import sys
+
+if sys.version_info < (3, 9):  # the version the scripts are written for; this check parses on older Pythons
+    sys.exit("acam-backlog's scripts need Python 3.9 or later; this is %s (%s): install a newer one (python.org, "
+             "`brew install python`, or the system's package manager)" % (sys.version.split()[0], sys.executable))
+
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -34,7 +39,10 @@ def add(log, who, text):
     if not path.exists():
         sys.exit(f"Log {log} not found: create it with 'run_log.py new <project> <story_id>'")
     if text.startswith("@"):
-        text = Path(text[1:]).read_text(encoding="utf-8")
+        try:
+            text = Path(text[1:]).read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError) as e:
+            sys.exit(f"{text[1:]}: {e}")
     lines = text.rstrip().splitlines() or [""]
     entry = f"- {datetime.now():%H:%M:%S} [{who}] {lines[0]}\n"
     if len(lines) > 1:

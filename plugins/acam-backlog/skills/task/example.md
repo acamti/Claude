@@ -2,7 +2,7 @@
 
 In English; a project in another language writes the headings and labels as `shared/language.md` says.
 
-Story: « Stage or unstage a hunk of changes » (GitDeck, .NET 10, projects `Core`, `Infrastructure`, `App`).
+Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Core`, `Infrastructure`, `App`).
 
 ## Task 1 — `Parse the hunks of a unified diff`
 

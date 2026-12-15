@@ -19,7 +19,10 @@ from config import CONFIG, CONFIG_DOC, PATH as CONFIG_PATH, run
 
 PAGE = 200  # work items per batch request: the API's maximum
 OPERATION_WAIT = 60  # seconds for the project description's asynchronous update, usually a few
+OPERATION_POLL = 1  # seconds between checks of that update: short against its usual few seconds, light on the API
 RANK_STEP = 1000  # gap between Stack Rank values written by order, so a later drag in the UI fits between two cards
+HTTP_TIMEOUT = 60  # seconds per request: a batch of 200 items takes a few; an unreachable host fails instead of hanging
+ERROR_SHOWN = 1000  # characters of an error response shown: enough for the service's message, short in chat
 F = {"type": "System.WorkItemType", "subject": "System.Title", "status": "System.State",
      "priority": "Microsoft.VSTS.Common.Priority", "version": "System.IterationPath",
      "description": "System.Description", "updated": "System.ChangedDate", "rank": "Microsoft.VSTS.Common.StackRank",
@@ -45,7 +48,8 @@ def _section():
 def _token(command):
     r = run(command)
     if r.returncode or not r.stdout.strip():
-        sys.exit(f"azuredevops.token_command of {CONFIG_PATH} printed no token (exit {r.returncode}): {r.stderr.strip()[:500]}")
+        sys.exit(f"azuredevops.token_command of {CONFIG_PATH} printed no token (exit {r.returncode})"
+                 f"{': ' + r.stderr.strip()[:ERROR_SHOWN] if r.stderr.strip() else ''}. Run it in a terminal to see what it prints, then fix it")
     return r.stdout.strip()
 
 
@@ -64,16 +68,34 @@ _P = urllib.parse.quote(PROJECT)
 def call(method, path, body=None, version="7.1", scope=_P, patch=False):
     """path is under _apis/; scope is the URL segment before it: the project, '<project>/<team>', or '' (organization)."""
     url = f"{ORG}/{scope + '/' if scope else ''}_apis/{path}{'&' if '?' in path else '?'}api-version={version}"
-    req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Authorization": AUTH, "Content-Type":
-                                          "application/json-patch+json" if patch else "application/json"})
+    token_hint = f"token rejected: check azuredevops.token_command in {CONFIG_PATH}"
     try:
-        with urllib.request.urlopen(req) as r:
-            text = r.read().decode()
-            return json.loads(text) if text else None
+        # X-TFS-FedAuthRedirect: a rejected token gets a 401, rather than a 203 with the sign-in page
+        req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Authorization": AUTH, "X-TFS-FedAuthRedirect": "Suppress",
+                                              "Content-Type":
+                                              "application/json-patch+json" if patch else "application/json"})
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
+            status, text = r.status, r.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
-        hint = f" (token rejected: check azuredevops.token_command in {CONFIG_PATH})" if e.code in (401, 203) else ""
-        sys.exit(f"{method} {path} -> {e.code}{hint}: {e.read().decode()[:1000]}")
+        hint = {401: f" ({token_hint})",
+                403: f" (the token needs the scopes Work Items read, write & manage and Project and Team read, and "
+                     f"its account access to {PROJECT})",
+                404: f" (check azuredevops.organization and azuredevops.project in {CONFIG_PATH}, and that the "
+                     f"token's account can open the project)"}.get(e.code, "")
+        sys.exit(f"{method} {path} -> {e.code}{hint}: {e.read().decode('utf-8', errors='replace')[:ERROR_SHOWN]}")
+    except (OSError, ValueError) as e:  # URLError (DNS, refused, TLS), timeout, a URL without https://
+        sys.exit(f"{method} {url} failed ({getattr(e, 'reason', e)}): check azuredevops.organization in "
+                 f"{CONFIG_PATH}, the network or VPN, and that the organization opens in a browser")
+    if status == 203:
+        sys.exit(f"{method} {path} -> 203, the sign-in page ({token_hint})")
+    if not text.strip():
+        return None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        sys.exit(f"{method} {path} answered with a web page instead of JSON ({token_hint}, and that "
+                 f"azuredevops.organization is the organization's URL): {text[:ERROR_SHOWN]}")
 
 
 def _concept(kind, name):
@@ -130,10 +152,14 @@ def set_description(text):
     """Returns the project's new updated stamp."""
     operation = call("PATCH", f"projects/{_project()['id']}", {"description": text}, scope="")
     deadline = time.time() + OPERATION_WAIT
-    while call("GET", f"operations/{operation['id']}", scope="")["status"] not in ("succeeded", "failed", "cancelled"):
+    while (state := call("GET", f"operations/{operation['id']}", scope="")["status"]) not in ("succeeded", "failed",
+                                                                                              "cancelled"):
         if time.time() > deadline:
             sys.exit(f"The project description's update is still running after {OPERATION_WAIT}s: rerun later")
-        time.sleep(1)
+        time.sleep(OPERATION_POLL)
+    if state != "succeeded":
+        sys.exit(f"The project description's update ended {state} in Azure DevOps: rerun, or set the description "
+                 f"in the project's settings")
     return project()["updated"]
 
 

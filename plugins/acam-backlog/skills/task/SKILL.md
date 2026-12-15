@@ -1,6 +1,6 @@
 ---
 name: task
-description: Split a user story or Bug of the project's backlog tracker (OpenProject, Azure DevOps, or files in the repo) into technical Tasks, in the project's language, each one self-contained enough for a developer with no context to build it, and together completing their parent. Use whenever splitting, breaking down, or planning the technical work of a user story or a bug fix, or creating, writing, or reviewing a Task, in any project with a backlog.
+description: Split a user story or Bug of the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) into technical Tasks, in the project's language, each one self-contained enough for a developer with no context to build it, and together completing their parent. Use whenever splitting, breaking down, or planning the technical work of a user story or a bug fix, or creating, writing, or reviewing a Task, in any project with a backlog.
 ---
 
 # Task

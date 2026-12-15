@@ -4,7 +4,7 @@ plan.json:  {"order": [<id>, ...], "priorities": {"<id>": "<priority>", ...}, "d
 place.json: {"id": <id>, "before": <id it goes above, or null for the bottom>,
              "priorities": {"<id>": "<priority>", ...}, "dependencies": [<dependency>, ...]}
 <dependency>: {"id": <dependent id>, "after": <prerequisite id>, "reason": "<one line, in the project's language>"}
-"order" lists every ranked item (User stories in a free status and Bugs not under a story), first = develop next.
+"order" lists every ranked item (User stories in a free status and standalone Bugs), first = develop next.
 "priorities" covers every item of "order" (rank), or the placed item and any prerequisite it raises (place).
 "dependencies" holds only the new ones; each becomes "<id> follows <after>".
 The current order is the ranking board's column holding the items; without a ranking board, nothing is ordered in
@@ -67,6 +67,7 @@ def context(out_dir):
                                                for n, k in enumerate(cards, 1) if k in items] + [""]
     others = [i for i in items.values() if i["type"] in ("Epic", "User story") and i not in ranked]
     out += ["## Outside the backlog (Epics and stories already started)"] + [f"- {_line(i)}" for i in others]
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
     path = Path(out_dir) / "backlog-ranking.md"
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"WROTE {path} ({len(ranked)} items to rank, {len(deps)} existing dependencies)")

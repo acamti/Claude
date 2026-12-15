@@ -14,6 +14,7 @@ Comment markers (**Delivery**, **Waiting**, **Delivered**, **Findings**) are mat
 """
 import datetime
 import re
+import sys
 from pathlib import Path
 
 from concepts import DONE
@@ -92,8 +93,15 @@ def state(item_id):
         print(line)
 
 
-def comment(item_id, path):
-    t.add_comment(item_id, Path(path).read_text(encoding="utf-8"))
+def _read(path):
+    try:
+        return Path(path).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
+        sys.exit(f"{path}: {e}")
+
+
+def comment(item_id, path, text=None):
+    t.add_comment(item_id, _read(path) if text is None else text)
     print(f"COMMENTED #{item_id}")
 
 
@@ -124,6 +132,7 @@ def _finish_epics(i):
 
 
 def status(item_id, name, comment_path=None):
+    text = _read(comment_path) if comment_path else None  # read first: an unreadable file changes nothing
     i = t.item(item_id)
     fields = {"status": name}
     if name == "In progress" and (not i["start"] or i["start"] > _today()):
@@ -141,4 +150,4 @@ def status(item_id, name, comment_path=None):
     if name in DONE:
         _finish_epics(i)
     if comment_path:
-        comment(item_id, comment_path)
+        comment(item_id, comment_path, text)

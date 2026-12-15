@@ -1,6 +1,6 @@
 ---
 name: prioritize-backlog
-description: Decide the order in which a dev project's backlog user stories (and Bugs not under a story) are developed — dependencies first, then the greatest value next — record new dependencies as relations in the tracker (OpenProject, Azure DevOps, or files in the repo), and set each item's priority and, when the project has a board, its backlog column's order to match. Use when the user runs /acam-backlog:prioritize-backlog or asks to prioritize, rank, or order the backlog.
+description: Decide the order in which a dev project's backlog user stories (and standalone Bugs) are developed — dependencies first, then the greatest value next — record new dependencies as relations in the tracker (OpenProject, Azure DevOps, Gitea, or files in the repo), and set each item's priority and, when the project has a board, its backlog column's order to match. Use when the user runs /acam-backlog:prioritize-backlog or asks to prioritize, rank, or order the backlog.
 disable-model-invocation: true
 ---
 
@@ -26,7 +26,7 @@ Rank every item in a project's backlog so the highest-ranked item is always the 
 
    | Rank | # | Type | Title | Priority | Depends on | Why here |
    | --- | --- | --- | --- | --- | --- | --- |
-   | 1 | 51 | User story | Configure GitDeck with a YAML file | Normal → High | — | Foundation: 6 stories depend on it |
+   | 1 | 51 | User story | Configure Brindle with a YAML file | Normal → High | — | Foundation: 6 stories depend on it |
 
    Then the new dependencies, one line each: `#54 after #53 — <reason>`, the reason in the project's language (`${CLAUDE_PLUGIN_ROOT}/shared/language.md`). Then any story that looks underspecified or wrong, for `acam-backlog:backlog`. If the user changes a rank or a dependency, redo step 3 for the items below the change and show the plan again.
 5. **Apply** the approved plan: write `<scratchpad>/plan.json`, then run `rank`:

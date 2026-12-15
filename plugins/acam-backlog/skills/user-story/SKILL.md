@@ -1,6 +1,6 @@
 ---
 name: user-story
-description: Write user stories in the project's backlog tracker (OpenProject, Azure DevOps, or files in the repo) in this skill's format, in the project's language, after interviewing the user until the need is fully understood. Use whenever creating, drafting, writing, rewriting, or reviewing a user story, in any project with a backlog.
+description: Write user stories in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) in this skill's format, in the project's language, after interviewing the user until the need is fully understood. Use whenever creating, drafting, writing, rewriting, or reviewing a user story, in any project with a backlog.
 ---
 
 # User story
@@ -10,7 +10,7 @@ Write user stories the user can plan from: each one states who needs what and wh
 ## Hard rules
 
 - **All story content is in the project's language** (`${CLAUDE_PLUGIN_ROOT}/shared/language.md`): subject, description, acceptance criteria, tests. The item's type stays `User story`.
-- **Interview until the story passes the Good-enough check.** Go back to the user as many rounds as needed; write nothing they didn't confirm and nothing a source doesn't back.
+- **Interview until the story passes the Good-enough check.** Go back to the user as many rounds as needed; write only what the user confirmed or a source backs.
 - **A story never says how to build it.** It holds facts, needs, constraints, and observable outcomes. Implementation steps, designs, class or method names to create, code, and solution choices belong to the people building it.
 - **One story = one coherent slice of its Epic**: the capabilities a user exercises together in the same context (same flow, screen, or subsystem), delivered and tested together. Group related capabilities into one story rather than giving each its own story; split only capabilities from different contexts, or a story too large for one delivery run.
 - **Once the interview passes the Good-enough check, create the story in the tracker and place it in the backlog without asking for approval.** The user reviews and edits it there; the full text never goes in the chat.

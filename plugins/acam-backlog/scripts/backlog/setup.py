@@ -29,6 +29,11 @@ def describe(text):
 
 
 def versions(specs):
+    specs = specs if isinstance(specs, list) else [specs]
+    unnamed = [n for n, v in enumerate(specs) if not (isinstance(v, dict) and v.get("name"))]
+    if unnamed:
+        sys.exit(f"NOTHING CREATED\nversions.json entries {', '.join(map(str, unnamed))} (from 0) need a \"name\": "
+                 f'[{{"name", "due", "description"}}]')
     present = {v["name"] for v in t.versions()}
     for v in specs:
         if v["name"] in present:

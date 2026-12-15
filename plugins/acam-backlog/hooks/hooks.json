@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo --% >/dev/null;: ' | out-null\n<#'\nsh \"${CLAUDE_PLUGIN_ROOT}/hooks/inject_rules.sh\"\nexit $?\n#>\nWrite-Output 'acam-backlog: Git for Windows is missing, so the backlog rules of this plugin are not loaded. Before anything else, tell the user to install Git for Windows (https://git-scm.com/downloads/win) and start a new session.'"
+            "command": "echo --% >/dev/null;: ' | out-null\n<#'\nsh \"${CLAUDE_PLUGIN_ROOT}/hooks/inject_rules.sh\"\nexit $?\n#>\nWrite-Output 'acam-backlog needs Git for Windows to load its backlog rules, and this session started without them. Before any backlog work, tell the user to install Git for Windows (https://git-scm.com/downloads/win) and start a new session.'"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo --% >/dev/null;: ' | out-null\n<#'\nsh \"${CLAUDE_PLUGIN_ROOT}/hooks/inject_rules.sh\" subagent\nexit $?\n#>\nWrite-Output '{\"hookSpecificOutput\": {\"hookEventName\": \"SubagentStart\", \"additionalContext\": \"acam-backlog: Git for Windows is missing, so the backlog rules of this plugin are not loaded. Before anything else, tell the user to install Git for Windows (https://git-scm.com/downloads/win) and start a new session.\"}}'"
+            "command": "echo --% >/dev/null;: ' | out-null\n<#'\nsh \"${CLAUDE_PLUGIN_ROOT}/hooks/inject_rules.sh\" subagent\nexit $?\n#>\nWrite-Output '{\"hookSpecificOutput\": {\"hookEventName\": \"SubagentStart\", \"additionalContext\": \"acam-backlog needs Git for Windows to load its backlog rules, and this session started without them. Before any backlog work, tell the user to install Git for Windows (https://git-scm.com/downloads/win) and start a new session.\"}}'"
           }
         ]
       }

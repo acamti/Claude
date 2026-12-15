@@ -1,6 +1,6 @@
 ---
 name: bug
-description: Write Bugs in the project's backlog tracker (OpenProject, Azure DevOps, or files in the repo) in this skill's format, in the project's language — starting point, steps, actual and expected outcome — from a functional test, a code review, a report, or design debt (code whose shape makes the next changes costly or risky), interviewing the user until the bug is reproducible and the divergence is clear. Use whenever reporting, logging, filing, writing, or reviewing a single bug, defect, or piece of technical or design debt, in any project with a backlog.
+description: Write Bugs in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) in this skill's format, in the project's language — starting point, steps, actual and expected outcome — from a functional test, a code review, a report, or design debt (code whose shape makes the next changes costly or risky), interviewing the user until the bug is reproducible and the divergence is clear. Use whenever reporting, logging, filing, writing, or reviewing a single bug, defect, or piece of technical or design debt, in any project with a backlog.
 ---
 
 # Bug
@@ -10,13 +10,13 @@ Write Bugs anyone can reproduce: a starting point, steps, the actual outcome, an
 ## Hard rules
 
 - **All Bug content is in the project's language** (`${CLAUDE_PLUGIN_ROOT}/shared/language.md`): subject and description. Code, paths, commands, and quoted messages stay verbatim. The item's type stays `Bug`.
-- **A Bug exists only when the actual and expected outcomes diverge.** An expected outcome with no source and no confirmation from the user is a question for them, and a new need is a user story (`acam-backlog:user-story`). Design debt is filed when it costs something concrete in a change the project makes or plans, and cites what it diverges from (an architecture rule or convention of the code base, an ADR, a design principle of the coding practice in context); a matter of taste is no Bug.
-- **Interview until the Bug passes the Good-enough check**, unless the run is unattended (next rule). Go back to the user as many rounds as needed, with `AskUserQuestion` and 2–4 proposed answers (recommended first); write nothing they didn't confirm and nothing a source doesn't back.
+- **A Bug exists only when the actual and expected outcomes diverge.** An expected outcome needs a source or the user's confirmation; until it has one, it is a question for the user, and a new need is a user story (`acam-backlog:user-story`). Design debt is filed when it costs something concrete in a change the project makes or plans, and cites what it diverges from (an architecture rule or convention of the code base, an ADR, a design principle of the coding practice in context); a matter of taste is no Bug.
+- **Interview until the Bug passes the Good-enough check**, unless the run is unattended (next rule). Go back to the user as many rounds as needed, with `AskUserQuestion` and 2–4 proposed answers (recommended first); write only what the user confirmed or a source backs.
 - **An unattended run (`acam-backlog:deliver-story`'s agents) interviews nobody.** A crash, hang, data loss, unhandled error, or unclear error message is a Bug with source `expected behavior of any software`. Design debt cites the rule, convention, or ADR it diverges from. Any other expected outcome no source settles is the one a user would expect, with source `Hypothesis`: <what is assumed>, and the agent reports each hypothesis.
-- **The Bug describes the divergence, not the fix.** The correction belongs to its Tasks. Design debt's `Expected result` states the target shape (which units, what each owns, what goes away), never the steps to reach it.
+- **The Bug describes the divergence.** Its Tasks hold the correction. Design debt's `Expected result` states the target shape (which units, what each owns, what goes away), never the steps to reach it.
 - One Bug = one divergence. Split a report showing several. A branch review is the exception: `acam-backlog:review-story` files all its findings in one Bug, in its own format.
 - **Once the interview passes the Good-enough check, create the Bug in the tracker and place it in the backlog without asking for approval.** The user reviews and edits it there; the full text never goes in the chat.
-- **A Bug goes under an Epic in a locked status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`) only with the user's approval**: `create` refuses it until the JSON has `"confirmed": true`. A Bug found by `acam-backlog:review-story` or `acam-backlog:test-story` goes under the tested story instead, already approved; its version and parent are not asked. On a standalone Bug (one under no story) they file no Bug: their findings are a comment on it, in their own format. Changing an existing Bug goes through `acam-backlog:backlog`.
+- **A Bug goes under an Epic in a locked status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`) only with the user's approval**: `create` refuses it until the JSON has `"confirmed": true`. A Bug found by `acam-backlog:review-story` or `acam-backlog:test-story` goes under the tested story instead, already approved; its version and parent come from the calling skill. On a standalone Bug they post their findings as a comment on it, in their own format. Changing an existing Bug goes through `acam-backlog:backlog`.
 
 ## Sources
 
@@ -35,7 +35,7 @@ Sources for the expected outcome: a story's acceptance criterion, a spec or doc,
 2. **Interview** the user about what the evidence leaves open, typically: the expected outcome and its source, the impact, how often it happens, the version and Epic to attach it to.
 3. **Follow up** on every answer that is vague or contradicts the evidence, and on every Good-enough item still failing. Repeat until all pass.
 4. **Create** it with the Bug template (Tracker), and give the user its subject and URL.
-5. **Place** a Bug not under a User story in the backlog ranking and set its priority, by the backlog ranking rules: read `${CLAUDE_PLUGIN_ROOT}/skills/prioritize-backlog/ranking.md` and follow its "Place a new item". A Bug under a story follows its story there.
+5. **Place** a standalone Bug in the backlog ranking and set its priority, by the backlog ranking rules: read `${CLAUDE_PLUGIN_ROOT}/skills/prioritize-backlog/ranking.md` and follow its "Place a new item". A Bug under a story follows its story there.
 
 ## Good-enough check
 

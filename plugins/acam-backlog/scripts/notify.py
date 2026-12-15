@@ -7,11 +7,19 @@ Usage:
 
 The command runs in sh (Git Bash on Windows); exit code 0 means sent.
 """
-import shlex
 import sys
+
+if sys.version_info < (3, 9):  # the version the scripts are written for; this check parses on older Pythons
+    sys.exit("acam-backlog's scripts need Python 3.9 or later; this is %s (%s): install a newer one (python.org, "
+             "`brew install python`, or the system's package manager)" % (sys.version.split()[0], sys.executable))
+sys.dont_write_bytecode = True  # the plugin's folder stays free of __pycache__ (it holds the machine's paths)
+
+import shlex
 from pathlib import Path
 
 from config import CONFIG, CONFIG_DOC, PATH, run
+
+ERROR_SHOWN = 1000  # characters of the command's error shown: enough to name the cause, short in chat
 
 
 def command():
@@ -39,7 +47,7 @@ if __name__ == "__main__":
             sys.exit(0)
         r = run(cmd.replace("{file}", shlex.quote(message.as_posix())))
         if r.returncode:
-            sys.exit(f"NOTIFY FAILED (exit {r.returncode}): {(r.stderr or r.stdout).strip()[:1000]}")
+            sys.exit(f"NOTIFY FAILED (exit {r.returncode}): {(r.stderr or r.stdout).strip()[:ERROR_SHOWN]}")
         print(f"SENT {r.stdout.strip()}")
     else:
         sys.exit(__doc__)

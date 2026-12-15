@@ -11,6 +11,12 @@ LABEL = {"types": "Type", "statuses": "Status", "priorities": "Priority", "versi
 TASK_PARENT_LOCKED = {"Closed", "Rejected"}
 # The statuses that finish a work item.
 DONE = {"Closed", "Rejected", "Tested"}
+# The cards a board shows, as on OpenProject's story board, and the default board's columns with their statuses
+# (trackers without boards of their own: files, gitea).
+BOARD_TYPES = ["User story", "Bug"]
+COLUMNS = [("Backlog", ["New", "Specified", "Scheduled"]),
+           ("In progress", ["In progress", "Developed", "In testing", "Test failed"]),
+           ("Ready to review", ["Tested"]), ("Blocked", ["On hold"]), ("Completed", ["Closed", "Rejected"])]
 
 
 def free(status):

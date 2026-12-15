@@ -11,25 +11,30 @@ import datetime
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-from concepts import CONCEPTS, LABEL
+from concepts import BOARD_TYPES, COLUMNS, CONCEPTS, LABEL
 from config import CONFIG, CONFIG_DOC, PATH as CONFIG_PATH, term
 
 SECTION = CONFIG.get("files") or {}
 BRANCH = SECTION.get("branch") or "backlog"
 FOLDERS = {"Epic": "epics", "User story": "stories", "Bug": "bugs", "Task": "tasks"}
 BOARD = "Board"  # the one board; its columns are board.md's
-BOARD_TYPES = ["User story", "Bug"]  # the cards a board shows, as on OpenProject's story board
-COLUMNS = [("Backlog", ["New", "Specified", "Scheduled"]),
-           ("In progress", ["In progress", "Developed", "In testing", "Test failed"]),
-           ("Ready to review", ["Tested"]), ("Blocked", ["On hold"]), ("Completed", ["Closed", "Rejected"])]
 LOCK_WAIT = 60  # seconds to wait for another command's lock: a write command runs for a few seconds
 LOCK_STALE = 600  # seconds after which a lock is a crashed command's leftover
+LOCK_POLL = 0.5  # seconds between tries for the lock: short against a command's few seconds, light on the disk
 PUSH_TRIES = 3  # pushes racing another clone's: each retry first rebases on what that clone pushed
+GIT_MIN = (2, 31)  # `git rev-parse --path-format=absolute`, used by every command, appeared in git 2.31
+GIT_MIN_INIT = (2, 42)  # `git worktree add --orphan` (init) appeared in git 2.42
+NET_TIMEOUT = 300  # seconds for a fetch, pull, or push: room for a credential manager's sign-in window; a stalled connection fails
+# git reaching origin fails on a terminal password prompt, which no one sees; a credential manager's window still opens
+NET_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+ERROR_SHOWN = 800  # characters of git's error shown: enough to name the cause, short in chat
+COMMIT_SUBJECT = 200  # characters of the commit message: a long `update` lists many items; git log stays readable
 MARK = "<!-- backlog:{} -->"
 MARK_RE = re.compile(r"^<!-- backlog:(\w+)(?: (\S+))? -->$", re.M)
 FIELDS = ["id", "type", "status", "priority", "version", "parent", "start", "finish", "updated"]
@@ -37,29 +42,53 @@ FIELDS = ["id", "type", "status", "priority", "version", "parent", "start", "fin
 
 # --- Git and the worktree -----------------------------------------------------------------------------------------
 
-def _git(*args, cwd=None, check=True):
-    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def _sign_in_hint(cwd):
+    return f"To sign in to origin, run `git -C \"{cwd}\" fetch` once in a terminal (or fix the network), then rerun"
+
+
+def _git(*args, cwd=None, check=True, net=False):
+    """net: the command reaches origin, so it runs without prompts and under NET_TIMEOUT."""
+    try:
+        r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env=NET_ENV if net else None, timeout=NET_TIMEOUT if net else None)
+    except subprocess.TimeoutExpired:
+        r = subprocess.CompletedProcess(["git", *args], 1, "", f"no answer from origin after {NET_TIMEOUT}s")
     if check and r.returncode:
-        sys.exit(f"git {' '.join(args)} (in {cwd}) failed: {(r.stderr or r.stdout).strip()[:800]}")
+        hint = f". {_sign_in_hint(cwd)}" if net else ""
+        sys.exit(f"git {' '.join(args)} (in {cwd}) failed: {(r.stderr or r.stdout).strip()[:ERROR_SHOWN]}{hint}")
     return r
+
+
+def _require_git(minimum=GIT_MIN):
+    """git on PATH, at least `minimum`."""
+    install = "install it from https://git-scm.com/downloads, with `brew install git`, or the system's package manager"
+    if not shutil.which("git"):
+        sys.exit(f"The files tracker keeps the backlog in the project's git repository and needs git {minimum[0]}."
+                 f"{minimum[1]} or later on PATH: {install}, then rerun")
+    found = re.search(r"(\d+)\.(\d+)", _git("--version").stdout)
+    if found and tuple(map(int, found.groups())) < minimum:
+        sys.exit(f"The files tracker needs git {minimum[0]}.{minimum[1]} or later; this is git {'.'.join(found.groups())}: "
+                 f"{install}, then rerun")
 
 
 def _main_tree():
     """The root of the repository's main working tree, from any of its worktrees."""
     start = CONFIG_PATH.parent.parent
     r = _git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=start, check=False)
-    if r.returncode:
-        sys.exit(f"{start} is not in a git repository: the files tracker keeps the backlog on a branch of the "
-                 f"project's repository ({CONFIG_DOC})")
+    if r.returncode:  # git is recent enough (_require_git), so this is a folder outside any repository
+        sys.exit(f"{start} is not in a git repository ({r.stderr.strip()[:ERROR_SHOWN]}): the files tracker keeps "
+                 f"the backlog on a branch of the project's repository ({CONFIG_DOC}). Run `git init` there first")
     return Path(r.stdout.strip()).parent
 
 
+_require_git()
 ROOT = _main_tree()
 HOME = ROOT / ".backlog"
 PROJECT = ROOT.name
 _written = []  # what this command changed, for its commit message
 _locked = False
 _started = False
+_identity_checked = False
 
 
 def _has_remote():
@@ -69,8 +98,9 @@ def _has_remote():
 def _remote_branch():
     if not _has_remote():
         return False
-    r = _git("ls-remote", "--heads", "origin", BRANCH, cwd=ROOT, check=False)
-    return r.returncode == 0 and bool(r.stdout.strip())
+    if "origin" not in _git("remote", cwd=ROOT).stdout.split():
+        return False
+    return bool(_git("ls-remote", "--heads", "origin", BRANCH, cwd=ROOT, net=True).stdout.strip())
 
 
 def _exclude():
@@ -88,7 +118,7 @@ def _attach():
         return True
     local = _git("rev-parse", "--verify", "--quiet", f"refs/heads/{BRANCH}", cwd=ROOT, check=False).returncode == 0
     if not local and _remote_branch():
-        _git("fetch", "origin", f"{BRANCH}:{BRANCH}", cwd=ROOT)
+        _git("fetch", "origin", f"{BRANCH}:{BRANCH}", cwd=ROOT, net=True)
         local = True
     if not local:
         return False
@@ -116,23 +146,43 @@ def _lock():
             os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
             break
         except FileExistsError:
-            if time.time() - path.stat().st_mtime > LOCK_STALE:
+            try:
+                age = time.time() - path.stat().st_mtime
+            except FileNotFoundError:
+                continue  # released between the two calls: try again at once
+            if age > LOCK_STALE:
                 path.unlink(missing_ok=True)
             elif time.time() > deadline:
                 sys.exit(f"{path} held for over {LOCK_WAIT}s by another backlog command; rerun once it ends "
                          f"(delete the file if no command runs)")
             else:
-                time.sleep(0.5)
+                time.sleep(LOCK_POLL)
     _locked = True
-    atexit.register(_finish)
+    atexit.register(_finish_at_exit)
+
+
+def _finish_at_exit():
+    """_finish at the end of the command; a failure there ends it with exit 1 and its message, which atexit alone
+    would print as a traceback under exit 0."""
+    try:
+        _finish()
+    except BaseException as e:  # SystemExit from _git, or any error while committing
+        sys.stdout.flush()
+        print(e.code if isinstance(e, SystemExit) else f"{type(e).__name__}: {e}", file=sys.stderr)
+        sys.stderr.flush()
+        os._exit(1)
 
 
 def _pull():
     if _git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}", cwd=HOME, check=False).returncode:
         return  # no upstream: a repository without a remote
-    r = _git("pull", "--rebase", "--autostash", "--quiet", cwd=HOME, check=False)
+    r = _git("pull", "--rebase", "--autostash", "--quiet", cwd=HOME, check=False, net=True)
     if r.returncode:
-        stuck = _resolve() if _rebasing() else [(r.stderr or r.stdout).strip()[:300]]
+        if not _rebasing():  # origin unreachable or the sign-in refused
+            print(f"PULL FAILED, working on the local backlog ({(r.stderr or r.stdout).strip().rstrip(".")[:ERROR_SHOWN]}). "
+                  f"Tell the user: {_sign_in_hint(HOME)}")
+            return
+        stuck = _resolve()
         if stuck:
             _git("rebase", "--abort", cwd=HOME, check=False)
             print(f"PULL FAILED, working on the local backlog ({', '.join(stuck)}). Tell the user: merge "
@@ -146,10 +196,16 @@ def _push():
     if _git("rev-parse", "--abbrev-ref", "@{u}", cwd=HOME, check=False).returncode:
         return  # no upstream: a repository without a remote
     for _ in range(PUSH_TRIES):
-        r = _git("push", "--quiet", cwd=HOME, check=False)
+        r = _git("push", "--quiet", cwd=HOME, check=False, net=True)
         if not r.returncode:
             return
-        if _git("pull", "--rebase", "--quiet", cwd=HOME, check=False).returncode:
+        pulled = _git("pull", "--rebase", "--quiet", cwd=HOME, check=False, net=True)
+        if pulled.returncode and not _rebasing():  # origin unreachable or the sign-in refused
+            print(f"PUSH FAILED (committed locally, the next command pushes it): "
+                  f"{(pulled.stderr or r.stderr or r.stdout).strip().rstrip(".")[:ERROR_SHOWN]}. Tell the user: "
+                  f"{_sign_in_hint(HOME)}")
+            return
+        if pulled.returncode:
             stuck = _resolve()
             if stuck:
                 _git("rebase", "--abort", cwd=HOME, check=False)
@@ -161,7 +217,8 @@ def _push():
         _git("add", "-A", cwd=HOME)
         if _git("diff", "--cached", "--quiet", cwd=HOME, check=False).returncode:
             _git("commit", "--quiet", "-m", "backlog: board and index after merging origin", cwd=HOME)
-    print(f"PUSH FAILED (committed locally, the next command pushes it): {(r.stderr or r.stdout).strip()[:300]}")
+    print(f"PUSH FAILED (committed locally, the next command pushes it): "
+          f"{(r.stderr or r.stdout).strip()[:ERROR_SHOWN]}")
 
 
 def _resolve():
@@ -191,7 +248,7 @@ def _resolve():
         r = subprocess.run(["git", "-c", "core.editor=true", "rebase", "--continue"], cwd=HOME, capture_output=True,
                            text=True, encoding="utf-8", errors="replace")
         if r.returncode and not _git("diff", "--name-only", "--diff-filter=U", cwd=HOME, check=False).stdout.split():
-            return [f"rebase stopped: {(r.stderr or r.stdout).strip()[:200]}"]
+            return [f"rebase stopped: {(r.stderr or r.stdout).strip()[:ERROR_SHOWN]}"]
     return []
 
 
@@ -202,20 +259,35 @@ def _rebasing():
 
 def _finish():
     """At the end of a command: regenerate index and board, commit everything in .backlog/, push."""
+    written = list(_written)
+    _written.clear()  # init runs this itself; the exit's run then has nothing left to commit
     try:
-        if _written:
+        if written:
             _write_board(_board_columns())
             _write_index()
             _git("add", "-A", cwd=HOME)
             if _git("diff", "--cached", "--quiet", cwd=HOME, check=False).returncode:
-                message = "backlog: " + "; ".join(dict.fromkeys(_written))
-                _git("commit", "--quiet", "-m", message[:200], cwd=HOME)
+                message = "backlog: " + "; ".join(dict.fromkeys(written))
+                _git("commit", "--quiet", "-m", message[:COMMIT_SUBJECT], cwd=HOME)
                 _push()
     finally:
         (HOME / ".lock").unlink(missing_ok=True)
 
 
+def _require_identity():
+    """The author name and email git commits the backlog under, checked before the command changes anything."""
+    global _identity_checked
+    if _identity_checked:
+        return
+    _identity_checked = True
+    if _git("var", "GIT_COMMITTER_IDENT", cwd=ROOT, check=False).returncode:
+        sys.exit(f"git needs a name and an email to commit the backlog in {ROOT}: run `git config --global "
+                 f"user.name \"<name>\"` and `git config --global user.email <email>` (or without --global for this "
+                 f"repository only), then rerun")
+
+
 def _changed(what):
+    _require_identity()
     _lock()
     _written.append(what)
 
@@ -620,7 +692,9 @@ def init(name):
         print(f"BACKLOG exists on branch '{BRANCH}': attached in {HOME}")
         return
     if HOME.exists():
-        sys.exit(f"{HOME} exists and is no worktree of branch '{BRANCH}': move it away, then rerun")
+        sys.exit(f"{HOME} holds other files, and init checks out branch '{BRANCH}' there: move it away, then rerun")
+    _require_identity()
+    _require_git(GIT_MIN_INIT)
     _git("worktree", "add", "--orphan", "-b", BRANCH, str(HOME), cwd=ROOT)
     _exclude()
     _lock()
@@ -629,7 +703,7 @@ def init(name):
     _written.append("init")
     _finish()
     if _has_remote():
-        _git("push", "--quiet", "-u", "origin", BRANCH, cwd=HOME)
+        _git("push", "--quiet", "-u", "origin", BRANCH, cwd=HOME, net=True)
     print(f"BACKLOG created on branch '{BRANCH}' in {HOME}")
 
 

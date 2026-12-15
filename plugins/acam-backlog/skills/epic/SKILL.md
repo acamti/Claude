@@ -1,6 +1,6 @@
 ---
 name: epic
-description: Write Epics in the project's backlog tracker (OpenProject, Azure DevOps, or files in the repo) in this skill's format, in the project's language, after interviewing the user until the area and its outcome are fully understood. Use whenever creating, drafting, writing, rewriting, splitting, or reviewing an Epic, in any project with a backlog.
+description: Write Epics in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) in this skill's format, in the project's language, after interviewing the user until the area and its outcome are fully understood. Use whenever creating, drafting, writing, rewriting, splitting, or reviewing an Epic, in any project with a backlog.
 ---
 
 # Epic
@@ -10,7 +10,7 @@ Write Epics that frame an area of capability: who it serves, the outcome it aims
 ## Hard rules
 
 - **All Epic content is in the project's language** (`${CLAUDE_PLUGIN_ROOT}/shared/language.md`): subject and description. The item's type stays `Epic`.
-- **Interview until the Epic passes the Good-enough check.** Go back to the user as many rounds as needed; write nothing they didn't confirm and nothing a source doesn't back.
+- **Interview until the Epic passes the Good-enough check.** Go back to the user as many rounds as needed; write only what the user confirmed or a source backs.
 - **An Epic never says how to build it.** It holds outcomes, scope, facts, and constraints. Designs, architecture, and solution choices belong to the people building it.
 - Stories carry the target versions, since they are prioritized one by one and an Epic may span several versions. Set a version on an Epic only when the user asks.
 - **Once the interview passes the Good-enough check, create the Epic in the tracker without asking for approval.** The user reviews and edits it there; the full text never goes in the chat.
@@ -88,7 +88,7 @@ Subject: a short noun phrase naming the area (`Commit preparation`).
 | Scope | Bullet list of user-visible capabilities; a story groups the items of one context |
 | Out of scope | Capabilities a reader could expect here, each with where it goes |
 | Constraints and dependencies | Facts: other Epics or stories it relies on, external systems, platforms, limits, security or performance targets. Each item is a fact or a constraint (`remote operations go through the installed git and its credentials`), never a design (`create a sync service`) |
-| Done criteria | Checkbox list of observable outcomes showing the `Objective` is reached (`a complete commit is prepared without leaving GitDeck`) |
+| Done criteria | Checkbox list of observable outcomes showing the `Objective` is reached (`a complete commit is prepared without leaving Brindle`) |
 
 ## Tracker
 

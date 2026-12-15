@@ -1,6 +1,6 @@
 ---
 name: backlog
-description: Load a project's whole backlog from its tracker (OpenProject, Azure DevOps, or files in the repo) into context — Epics, user stories, Bugs, Tasks, description, versions, boards — see what changed since the last load, and apply changes across it (a new feature's impact, edits spanning several items, the project description, a reprioritized backlog), guarded by each item's status. Use whenever the user asks to load or get an overview of the backlog or the OpenProject project, asks what's new in it, asks for a change that may touch several Epics or stories, or asks to change, reprioritize, or reorder existing items.
+description: Load a project's whole backlog from its tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) into context — Epics, user stories, Bugs, Tasks, description, versions, boards — see what changed since the last load, and apply changes across it (a new feature's impact, edits spanning several items, the project description, a reprioritized backlog), guarded by each item's status. Use whenever the user asks to load or get an overview of the backlog or the OpenProject project, asks what's new in it, asks for a change that may touch several Epics or stories, or asks to change, reprioritize, or reorder existing items.
 ---
 
 # Backlog
@@ -62,7 +62,7 @@ The file opens with the project description (purpose, users, stack, where it run
 
    | Rank | # | Title | Status | Priority | Version | Reason |
    | --- | --- | --- | --- | --- | --- | --- |
-   | 1 | 51 | Configure GitDeck with a YAML file | New | Normal → High | MVP | Foundation of the other stories |
+   | 1 | 51 | Configure Brindle with a YAML file | New | Normal → High | MVP | Foundation of the other stories |
 
 5. **Apply**: `update` with each changed `priority` and `version` (Apply), then, when the project has boards, `order` with every ranked id, first = top of the column:
    ```bash
