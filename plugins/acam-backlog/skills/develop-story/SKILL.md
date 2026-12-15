@@ -11,7 +11,7 @@ Deliver one item, built and tested, with a handoff comment for the tester, until
 ## Hard rules
 
 - **Inputs: the branch to work on and the item.** A missing branch or item: read `${CLAUDE_PLUGIN_ROOT}/shared/inputs.md` and resolve it before anything else.
-- **Handing the rest over** (a deliver-story agent) is returning `PARTIAL` at step 4, never starting a subagent: deliver-story starts the fresh developer. It waits for step 4, once this run has closed or rejected a work item, since a work item once started is always finished.
+- **Handing the rest over** (a deliver-story agent) is returning `PARTIAL` at step 4, never starting a subagent: deliver-story starts the fresh developer. It happens at step 4 when Hand-over says so, once this run has closed or rejected a work item, since a work item once started is always finished.
 - **Naming the item is the user's approval** for, whatever their status:
   - a story: creating Tasks under it, moving its Tasks and Bugs, and their Tasks, to In progress, Closed, On hold, or Rejected, and the story to In progress and Developed;
   - a standalone Bug: commenting on it, moving its existing Tasks as above, and the Bug to In progress, On hold, and Developed;
@@ -52,14 +52,26 @@ Open work:
 1. **Inputs** — resolve them (Hard rules). Run `git fetch --prune origin`. The working tree has uncommitted changes and `<branch>` is not checked out: stop and ask the user. Check out `<branch>` (tracking `origin/<branch>` when only the remote has it), and pull it when it has an upstream.
 2. **Understand** — `show` the item and check it has work left (Hard rules), then `show` each open child and each open Bug's children. On a standalone Bug, read every comment after its last `**Delivered**`: the open findings and the user's answers. Read the project's `CLAUDE.md`. Know what each acceptance criterion (a standalone Bug: its `Expected result` and each finding's) needs and which work delivers it. Something unclear or contradictory: ask the user now, before any status changes.
    Then `status <item id> "In progress"` unless it already is, then go to step 3 (or step 8 on a resume with no open work).
-3. **Order** — the open Tasks in dependency order (their `Depends on`), ties by id; then the open Bugs by id. A Bug with open Tasks counts as its Tasks in that order, followed by the Bug itself. On a standalone Bug, after its open Tasks: its divergence, then its open findings in their order, all one work item. A Task created during the run joins this order.
-4. **Start** the next child. Handing the rest over (Hard rules): `git push -u origin <branch>` (a failure gets one retry, then stop as at step 9), and report (step 10) with the item In progress; a deliver-story agent returns `PARTIAL`. Otherwise: `status <id> "In progress"`; a standalone Bug's own work keeps the Bug In progress.
+3. **Order** — the open Tasks in dependency order (their `Depends on`), ties going to an L (its `Size`) first, then by id; then the open Bugs by id. A Bug with open Tasks counts as its Tasks in that order, followed by the Bug itself. On a standalone Bug, after its open Tasks: its divergence, then its open findings in their order, all one work item. A Task created during the run joins this order.
+4. **Start** the next child, or hand the rest over when Hand-over says so. Handing the rest over (Hard rules): `git push -u origin <branch>` (a failure gets one retry, then stop as at step 9), and report (step 10) with the item In progress; a deliver-story agent returns `PARTIAL`. Otherwise: `status <id> "In progress"`; a standalone Bug's own work keeps the Bug In progress.
 5. **Develop** it as its description says, by the coding practice in context: a Task's `To do`, its design direction being the default route; a Bug's divergence (a review Bug: each finding; a design debt Bug, Source `design debt`: the target shape of its `Expected result`, app behavior unchanged); a finding's `Expected result`.
 6. **Done check** — every `Done when` item holds (a Bug or a finding: its `Expected result` observed), and the tests covering what the work item changed pass. Commit as the project's git rule allows, message `<subject> (#<id>)`. A check you cannot make pass within its scope: it is blocked (Hard rules).
 7. **Close** — write the handoff comment (Handoff comment) to `<scratchpad>/comment.md`, then `status <id> "Closed" <scratchpad>/comment.md`; a Bug whose Tasks are now all done closes the same way. A standalone Bug's own work: `comment <bug id> <scratchpad>/comment.md` once its divergence and every open finding are done, with no status change. Then step 4 for the next one; none left: step 8.
 8. **Coverage** — `show` the item again: open work added during the run by anyone goes back to step 3, so the item is never Developed with work left. Then map each `Acceptance criteria` item (a standalone Bug: its `Expected result`) to the delivered work and its test, and run every test suite of the project. A red test: fix it, commit `<cause> (#<item id>)`, and run the whole suite again; one you cannot fix within the item's scope: it is blocked (Hard rules). A criterion nothing delivered: on a story, create its Task (Hard rules) and go back to step 4; on a standalone Bug, build it, then post a new `**Delivered**` comment for it.
 9. **Push, then Developed** — `git push -u origin <branch>`; a failure gets one retry. Then `git fetch origin <branch>` and compare `git rev-parse HEAD` with `git rev-parse origin/<branch>`. Equal: write `<scratchpad>/comment.md` with the step 8 run that ended green, `**Green suite** — `<sha HEAD>`: `<command>` — <n> passed, <n> failed, <n> skipped` (one line per suite command, labels per `${CLAUDE_PLUGIN_ROOT}/shared/language.md`), then `status <item id> "Developed" <scratchpad>/comment.md`; the reviewer reuses that run instead of repeating it. The retry failed, or they differ: the item stays In progress; stop and report git's error verbatim (a deliver-story agent returns `BLOCKED` with it). A git rule forbidding the push: the item stays In progress, and the report lists the unpushed commits for the user to push.
 10. **Report** in chat — each work item and its outcome (Closed, Rejected and why), on a standalone Bug each finding and its outcome, commits made and the push (or the uncommitted or unpushed changes the user must commit or push, when the git rule forbids it), the coverage map (not at a hand-back), each Task or Bug created during the run, and the item's status.
+
+## Hand-over
+
+A developer cannot measure their context, so the work this run has done stands in for it. A fresh developer reads the skills, the item, and its code before their first change (about 90k tokens), while every turn re-reads the whole context; the points weigh one against the other.
+
+**Points**: S = 1, M = 2, L = 4, from the work item's `Size` (`acam-backlog:task`). A work item with none (a Bug, a finding) counts M; a Task you create gets its `Size` from the Task template. An S whose `To do` lies mostly in code this run has not read counts M. Each work item closed in this run adds its points; a rejected one adds 1.
+
+At step 4, once this run has closed or rejected a work item, take the first that matches:
+
+1. **6 points or more**: go on only when the points done plus those of every open work item stay within 8; otherwise hand the rest over.
+2. **The next work item is an L, or an M whose `To do` lies mostly in code this run has not read**: hand the rest over.
+3. Otherwise go on.
 
 ## Handoff comment
 

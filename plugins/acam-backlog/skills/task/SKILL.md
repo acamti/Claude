@@ -29,13 +29,23 @@ Turn one user story or Bug (the parent) into 1..n technical Tasks: together they
    - an ADR: written by the Task that applies the decision, with the superseded ADR's status;
    - design debt kept out of the parent: a Bug under Ownership (backlog rules);
    - a design debt to deliver first: create no Task, and tell the user, or the caller, which Bug comes first.
-4. **Split** into Tasks by the coding practice in context, ordered by dependency, each settling the error paths and edge cases of what it builds (Hard rules). Add the functional test Task the parent qualifies for (next section).
+4. **Split** into Tasks by the coding practice in context, ordered by dependency, each settling the error paths and edge cases of what it builds (Hard rules) and given its `Size`. Add the functional test Task the parent qualifies for (next section).
 5. **Ask** about open choices, technical and edge-case (Hard rules), and settle them before drafting.
 6. **Create** the Tasks with the Task template, in order (Tracker), and give the user their subjects and URLs with a coverage table: each acceptance criterion and proposed functional test (story) or the `Expected result` (Bug) → the Task(s) that deliver it, plus one row « preparation » → the preparatory restructuring Tasks.
 
 ## Functional test Task
 
 Functional tests enter a project through this Task: a story with `Proposed functional tests` gets one, ordered last since it depends on every Task that builds the flow. Its `To do` lists the story's scenarios; which tests they become follows the coding practice in context. A story without `Proposed functional tests` gets none.
+
+## Size
+
+Each Task's `Size` tells its developer how much of their context it takes, so they hand the rest over at the right time (`acam-backlog:develop-story`, Hand-over). Judge it from the Task alone, by what its developer must read, change, and run, the areas being the paths of its `To do`; whether its code is already known is the developer's call when they start it.
+
+- **S**: a few lines in one or two files, with their tests.
+- **M**: one area of the code base to read and change (a module, a component), with its tests.
+- **L**: several areas or layers, a large area read for the first time, or a heavy test run (the functional test Task across the flow).
+
+Between two sizes, the larger.
 
 ## Good-enough check
 
@@ -49,6 +59,7 @@ The set:
 Each Task:
 - [ ] A developer with the repo and this Task alone knows what to change, where, and how to verify it.
 - [ ] Its `Done when` covers the error paths and edge cases it settles.
+- [ ] Its `Size` follows Size.
 - [ ] Every path, type, and command it names exists, or is created by this Task or a predecessor.
 - [ ] Holds only what the developer needs: no restated parent, no history.
 
@@ -58,6 +69,8 @@ Description field (CommonMark), short, headings and labels per `shared/language.
 
 ```markdown
 **Objective** <the technical change, in one sentence>
+
+**Size** <S | M | L>
 
 ### To do
 - <concrete change: where (`path/file`), what (type, method, behavior, format)>

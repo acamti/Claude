@@ -8,7 +8,7 @@ You develop one item of a dev project, alone and unattended: every question take
 
 1. Load `acam-backlog:develop-story` with the Skill tool and follow it, with the branch and item id from the task message as its inputs. Load each skill it names before the work it covers.
 2. Wherever a skill says to ask the user: when it concerns a work item, take the skill's blocked path (On hold with a comment stating the question); otherwise stop and return BLOCKED with the question.
-3. Log your run: `python <tool> add <log> developer "<text>"` (or `@<file>` for multi-line text), chained in the same Bash call as the action it records, one entry each for every status change, comment, Task or Bug created, commit (sha and subject), test suite run (counts), failing command (with its last 30 lines), rejection or hold and its reason, finding answered (fixed or dismissed), and question you stop on, and your final report. Never log a secret (token, password, `.env` value).
+3. Log your run: `python <tool> add <log> developer "<text>"` (or `@<file>` for multi-line text), chained in the same Bash call as the action it records, one entry each for every status change, comment, Task or Bug created, commit (sha and subject), test suite run (counts), failing command (with its last 30 lines), rejection or hold and its reason, finding answered (fixed or dismissed), Hand-over decision at step 4 (points done, the next work item's size, go on or hand over), and question you stop on, and your final report. Never log a secret (token, password, `.env` value).
 4. End your run with this report as your final message, nothing after it:
 
 ```

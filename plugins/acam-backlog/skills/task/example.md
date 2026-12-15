@@ -9,6 +9,8 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 ```markdown
 **Objective** Turn a file's `git diff` output into a list of usable hunks.
 
+**Size** M
+
 ### To do
 - `src/Core/Diff/`: types `FileDiff` (the file header) and `Hunk` (line `@@ -a,b +c,d @@`, lines with their kind added/removed/context).
 - `DiffParser.Parse(string diffOutput)` in the same folder: returns one `FileDiff` per file; keeps each line's original line ending (CRLF or LF).
@@ -28,6 +30,8 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 ```markdown
 **Objective** Produce the patch text of a single hunk, applicable to the index by `git apply --cached`.
 
+**Size** S
+
 ### To do
 - `src/Core/Diff/PatchBuilder.cs`: `string ForHunk(FileDiff file, Hunk hunk)` returns the file header followed by that hunk alone, its `@@` header unchanged.
 - Line endings kept as they are in the `Hunk`.
@@ -44,6 +48,8 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 
 ```markdown
 **Objective** Stage or unstage a patch through the installed git.
+
+**Size** M
 
 ### To do
 - `src/Infrastructure/Git/GitIndex.cs`: `StageHunkAsync(string patch)` runs `git apply --cached --whitespace=nowarn -` (patch on standard input); `UnstageHunkAsync` adds `--reverse`.
@@ -65,6 +71,8 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 ```markdown
 **Objective** Wire hunk staging into the diff view, by keyboard and by mouse.
 
+**Size** L
+
 ### To do
 - Diff view (`src/App/Views/`): current hunk selected by keyboard (previous/next hunk) and by click.
 - `Space` key and double-click: stage the hunk (« unstaged » view) or unstage it (« staged » view), then refresh the file lists and the view.
@@ -85,6 +93,8 @@ Functional test Task: the story has two `Proposed functional tests`; ordered las
 
 ```markdown
 **Objective** Automate the story's two proposed functional tests, end to end.
+
+**Size** L
 
 ### To do
 - `src/App.FunctionalTests/Describe_HunkStaging.cs`: the app started with Terminal.Gui's test driver, on a temporary git repository each test creates and deletes.
