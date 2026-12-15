@@ -1,6 +1,6 @@
 ---
 name: test-story
-description: Run the manual test of a developed user story, or a fixed standalone Bug, in the running app — every acceptance criterion or expected result at least — and file what it finds in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo), in the project's language, moving the item to Tested or Test failed. Use whenever the user asks to test, QA, try out, or validate a story, a bug fix, a branch, or a feature of the backlog in the app. It is the test phase of acam-backlog:deliver-story, loaded by its story-tester agent.
+description: Run the manual test of a developed user story, or a fixed standalone Bug, in the running app — every acceptance criterion or expected result at least — and file what it finds in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo), in the project's language, moving the item to Tested or Test failed. Use whenever the user asks to test, QA, try out, or validate a story, a bug fix, a branch, or a feature of the backlog in the app. It is the test phase of acam-backlog:deliver-story, loaded by its story-tester agent.
 argument-hint: <branch> [story or Bug id]
 ---
 

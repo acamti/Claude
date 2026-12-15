@@ -4,11 +4,12 @@ Read by backlog-setup, for the locked statuses, and whenever a command stops on 
 
 | Key | Value |
 |---|---|
-| `tracker` | `openproject` (an OpenProject project), `azuredevops` (an Azure DevOps project), `gitea` (the issues of a Gitea repository), or `files` (markdown files on a branch of the project's own repository) |
+| `tracker` | `openproject` (an OpenProject project), `azuredevops` (an Azure DevOps project), `gitea` (the issues of a Gitea repository), `github` (the issues of a GitHub repository), or `files` (markdown files on a branch of the project's own repository) |
 | `language` | The language of everything written to the tracker (`language.md`, beside this file): `en` (default), or a language with a table in `languages/` (`fr`) |
 | `openproject` | With `tracker` `openproject`: its section (OpenProject) |
 | `azuredevops` | With `tracker` `azuredevops`: its section (Azure DevOps) |
 | `gitea` | With `tracker` `gitea`: its section (Gitea) |
+| `github` | With `tracker` `github`: its section (GitHub) |
 | `files` | Optional, with `tracker` `files`: its section (Files) |
 | `notify.command` | Optional. A command that sends one notification to the user, run in `sh` by `scripts/notify.py`; `{file}` becomes the quoted path of a UTF-8 file holding the message, and exit code 0 means sent. Notifications always reach the user in chat; this command also sends each one elsewhere |
 
@@ -47,7 +48,7 @@ The 8 delivery statuses (In progress, Developed, In testing, Tested, Test failed
 | `openproject.types`, `statuses`, `priorities` | Every concept the skills use (the keys above, all required) mapped to its name in the tracker, even when identical. The keys are OpenProject 17's default names; `statuses` holds the delivery's statuses (Statuses) |
 | `openproject.board` | Optional. The board the backlog is ranked on; its column holding the most items to rank gets their order. With no board set, ranking sets the priorities and reports the order in chat |
 
-The skills and the scripts' arguments, specs, and output use the concepts; the scripts translate to and from the tracker's names. Any other name (a free status, a version) passes unchanged; a tracker name outside the mapping that reads as a concept prints as `<name> (unmapped)`. The same holds for Azure DevOps and Gitea.
+The skills and the scripts' arguments, specs, and output use the concepts; the scripts translate to and from the tracker's names. Any other name (a free status, a version) passes unchanged; a tracker name outside the mapping that reads as a concept prints as `<name> (unmapped)`. The same holds for Azure DevOps, Gitea, and GitHub.
 
 ## Azure DevOps
 
@@ -110,6 +111,39 @@ Versions are the project's iterations; descriptions and comments are stored as M
 | `gitea.wiki_page` | Optional. The wiki page holding the project description, `Backlog` by default |
 
 An item is an issue carrying a type label. `tracker.py init` creates the labels the mapping and the columns name, and the board with its columns, all missing ones only; `check` also needs the repository's issues, issue dependencies, and wiki enabled, and its projects with a board. Versions are milestones; Closed and Rejected close the issue, any other status reopens it; the finish date is the issue's deadline. Gitea has no parent link: an item's parent and start date live in a footer ending its issue's body (`<!-- backlog:meta parent=12 start=2026-12-14 -->`, then `Parent: #12`), which the scripts write and strip together with everything after it. Each status change moves a User story's or Bug's card to its status's column; a dependency's reason is a comment on the dependent issue.
+
+## GitHub
+
+```json
+{
+  "tracker": "github",
+  "language": "fr",
+  "github": {
+    "repo": "<owner>/<repository>",
+    "token_command": "printenv GITHUB_TOKEN",
+    "types": {"Epic": "type/Epic", "User story": "type/User story", "Bug": "type/Bug", "Task": "type/Task"},
+    "statuses": {"In progress": "status/In progress", "Developed": "status/Developed", "In testing": "status/In testing",
+                 "Tested": "status/Tested", "Test failed": "status/Test failed", "On hold": "status/On hold",
+                 "Closed": "status/Closed", "Rejected": "status/Rejected"},
+    "priorities": {"Low": "priority/Low", "Normal": "priority/Normal", "High": "priority/High", "Immediate": "priority/Immediate"},
+    "board": "Backlog"
+  }
+}
+```
+
+| Key | Value |
+|---|---|
+| `github.url` | Optional. A GitHub Enterprise Server's base URL; `https://github.com` by default |
+| `github.repo` | The repository, `<owner>/<name>`, whose issues hold the backlog |
+| `github.token_command` | A command that prints a token of an account with write access to the repository: a classic token with the `repo` and `project` scopes. Run in `sh` at each script run; the wiki's git commands sign in with it too |
+| `github.types`, `statuses`, `priorities` | As Gitea's: labels `<scope>/<name>`, one scope per kind, the scripts keeping one label per scope on an issue |
+| `github.board` | Optional. The project (Projects) linked to the repository that the backlog is ranked on; its column holding the most items to rank gets their order |
+| `github.columns` | Optional. As Gitea's: the board's columns, each an option of the project's `Status` field |
+| `github.wiki_page` | Optional. The wiki page holding the project description, `Backlog` by default |
+
+An item is an issue carrying a type label. `tracker.py init` creates the labels the mapping and the columns name, and the board linked to the repository with its `Status` columns and a board view, all missing ones only; `check` also needs the repository's issues enabled. Versions are milestones; an item's parent is its parent issue (sub-issues) and its dependencies are the issues it is blocked by, a dependency's reason being a comment on the dependent issue. Closed closes the issue as completed, Rejected as not planned, any other status reopens it. An item's start and finish dates live in a footer ending its issue's body (`<!-- backlog:meta start=2026-12-14 finish=2026-12-20 -->`), which the scripts write and strip together with everything after it. Each status change sets a User story's or Bug's `Status` to its status's column, and takes the card off the board when no column holds the status.
+
+The project description is the wiki page, read and written with git, once the wiki has its first page (created in the browser; a private repository has a wiki on paid plans only). Without one, it is the repository's description: `describe` writes the description's first paragraph there, cut to 350 characters, only while the repository's description is empty, and keeps it otherwise.
 
 ## Files
 

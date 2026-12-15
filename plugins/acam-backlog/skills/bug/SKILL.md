@@ -1,6 +1,6 @@
 ---
 name: bug
-description: Write Bugs in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) in this skill's format, in the project's language — starting point, steps, actual and expected outcome — from a functional test, a code review, a report, or design debt (code whose shape makes the next changes costly or risky), interviewing the user until the bug is reproducible and the divergence is clear. Use whenever reporting, logging, filing, writing, or reviewing a single bug, defect, or piece of technical or design debt, in any project with a backlog.
+description: Write Bugs in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo) in this skill's format, in the project's language — starting point, steps, actual and expected outcome — from a functional test, a code review, a report, or design debt (code whose shape makes the next changes costly or risky), interviewing the user until the bug is reproducible and the divergence is clear. Use whenever reporting, logging, filing, writing, or reviewing a single bug, defect, or piece of technical or design debt, in any project with a backlog.
 ---
 
 # Bug

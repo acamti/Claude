@@ -1,6 +1,6 @@
 ---
 name: backlog
-description: Load a project's whole backlog from its tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) into context — Epics, user stories, Bugs, Tasks, description, versions, boards — see what changed since the last load, and apply changes across it (a new feature's impact, edits spanning several items, the project description, a reprioritized backlog), guarded by each item's status. Use whenever the user asks to load or get an overview of the backlog or the OpenProject project, asks what's new in it, asks for a change that may touch several Epics or stories, or asks to change, reprioritize, or reorder existing items.
+description: Load a project's whole backlog from its tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo) into context — Epics, user stories, Bugs, Tasks, description, versions, boards — see what changed since the last load, and apply changes across it (a new feature's impact, edits spanning several items, the project description, a reprioritized backlog), guarded by each item's status. Use whenever the user asks to load or get an overview of the backlog or the OpenProject project, asks what's new in it, asks for a change that may touch several Epics or stories, or asks to change, reprioritize, or reorder existing items.
 ---
 
 # Backlog

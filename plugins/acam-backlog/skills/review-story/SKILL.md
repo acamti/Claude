@@ -1,6 +1,6 @@
 ---
 name: review-story
-description: Run the change review of a branch for one user story, or one standalone Bug, against the item and the project's coding practice, confirm its tests are green, and file its findings in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo), in the project's language. Use whenever the user asks to review, check, or audit a branch, its changes, or the work of a coding session for a story or Bug of the backlog. It is the review phase of acam-backlog:deliver-story, loaded by its story-reviewer agent.
+description: Run the change review of a branch for one user story, or one standalone Bug, against the item and the project's coding practice, confirm its tests are green, and file its findings in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo), in the project's language. Use whenever the user asks to review, check, or audit a branch, its changes, or the work of a coding session for a story or Bug of the backlog. It is the review phase of acam-backlog:deliver-story, loaded by its story-reviewer agent.
 argument-hint: "<branch> [story or Bug id] [previous review Bug id or sha]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: prioritize-backlog
-description: Decide the order in which a dev project's backlog user stories (and standalone Bugs) are developed — dependencies first, then the greatest value next — record new dependencies as relations in the tracker (OpenProject, Azure DevOps, Gitea, or files in the repo), and set each item's priority and, when the project has a board, its backlog column's order to match. Use when the user runs /acam-backlog:prioritize-backlog or asks to prioritize, rank, or order the backlog.
+description: Decide the order in which a dev project's backlog user stories (and standalone Bugs) are developed — dependencies first, then the greatest value next — record new dependencies as relations in the tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo), and set each item's priority and, when the project has a board, its backlog column's order to match. Use when the user runs /acam-backlog:prioritize-backlog or asks to prioritize, rank, or order the backlog.
 disable-model-invocation: true
 ---
 

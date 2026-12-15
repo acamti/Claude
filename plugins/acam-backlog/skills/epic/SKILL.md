@@ -1,6 +1,6 @@
 ---
 name: epic
-description: Write Epics in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) in this skill's format, in the project's language, after interviewing the user until the area and its outcome are fully understood. Use whenever creating, drafting, writing, rewriting, splitting, or reviewing an Epic, in any project with a backlog.
+description: Write Epics in the project's backlog tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo) in this skill's format, in the project's language, after interviewing the user until the area and its outcome are fully understood. Use whenever creating, drafting, writing, rewriting, splitting, or reviewing an Epic, in any project with a backlog.
 ---
 
 # Epic

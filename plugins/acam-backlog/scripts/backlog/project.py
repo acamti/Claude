@@ -45,7 +45,7 @@ def _tree_order(items):
 
 
 def _snapshot_path(p):
-    # A Gitea identifier is owner/repo; characters a file name cannot hold become _
+    # A Gitea or GitHub identifier is owner/repo; characters a file name cannot hold become _
     return SNAPSHOTS / (re.sub(r'[\\/:*?"<>|]', "_", p["identifier"]) + ".json")
 
 

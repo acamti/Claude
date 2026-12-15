@@ -1,6 +1,6 @@
 ---
 name: develop-story
-description: Develop a user story's open Tasks and Bugs from the project's backlog tracker (OpenProject, Azure DevOps, Gitea, or files in the repo), or a standalone Bug with its open findings, on a given branch, moving each work item through its statuses until the item is Developed. It is the development phase of acam-backlog:deliver-story, loaded by its story-developer agent; use it directly only when the user asks for the development phase alone (only develop, without review and test). Every other request to develop, implement, build, or fix a story or Bug uses acam-backlog:deliver-story.
+description: Develop a user story's open Tasks and Bugs from the project's backlog tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo), or a standalone Bug with its open findings, on a given branch, moving each work item through its statuses until the item is Developed. It is the development phase of acam-backlog:deliver-story, loaded by its story-developer agent; use it directly only when the user asks for the development phase alone (only develop, without review and test). Every other request to develop, implement, build, or fix a story or Bug uses acam-backlog:deliver-story.
 argument-hint: <branch> [story or Bug id]
 ---
 

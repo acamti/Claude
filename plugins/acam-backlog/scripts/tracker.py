@@ -3,7 +3,7 @@
 Usage: python tracker.py <verb> ...
   Setup (backlog-setup)
     init "<project name>"                   # files: creates the backlog branch, or attaches the existing one;
-                                            # gitea: creates the labels and board the repository lacks
+                                            # gitea, github: creates the labels and board the repository lacks
     check                                  # config, token, project, mapping: the project's name and URL, then
                                             # each mapped name the tracker lacks (MISSING, exit 1), else MAPPING OK
     describe <description.md>               # replaces the project description

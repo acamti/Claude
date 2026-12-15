@@ -3,6 +3,7 @@
 This project keeps its backlog in its tracker (`.claude/backlog.json`). These rules say what the current work is and where what it finds is recorded.
 
 - The current work is its Task, story, or Bug, or the user's request; a design direction given with the work is a Task's, from an architecture review.
+- **A new feature the user asks for outside a story, Bug, or Task** (a capability they will see, or a change to a behavior they see): before any code, ask with `AskUserQuestion` whether to write its story first (`acam-backlog:user-story`, or `acam-backlog:backlog` when it changes other items; delivered later with `acam-backlog:deliver-story`), recommended when it is large or leaves questions open, or to develop it now: the session does the work under the coding practice in context, then records it with `acam-backlog:user-story` (Delivered work). Every other request is done as asked.
 - **The coding practice in context** for an activity (develop, change review, manual test, architecture review) is the skill loaded for that activity, or Claude's own judgment when none covers it.
 - A **standalone Bug** is a Bug whose parent is anything but a `User story` (an Epic, or none): its own unit of work, delivered, reviewed, and tested like a story.
 - Integration and functional tests: the work asks for them through its Task, and a functional test's scenario is one of its story's `Given` / `when` / `then` scenarios (`Proposed functional tests`).

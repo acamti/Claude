@@ -1,6 +1,6 @@
 ---
 name: deliver-story
-description: "Deliver a user story, or a standalone Bug, of a dev project end to end, unattended: plan it, then loop agents that develop, review, and test it until it is Tested, resuming from its state in the tracker (OpenProject, Azure DevOps, Gitea, or files in the repo) and git. Use whenever the user asks to develop, deliver, implement, build, code, fix, or work on a story or a Bug (\"develop story #48\", \"deliver #48\", \"fix bug #90\"), run the full pipeline on it, plan it, or resume a delivery."
+description: "Deliver a user story, or a standalone Bug, of a dev project end to end, unattended: plan it, then loop agents that develop, review, and test it until it is Tested, resuming from its state in the tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo) and git. Use whenever the user asks to develop, deliver, implement, build, code, fix, or work on a story or a Bug (\"develop story #48\", \"deliver #48\", \"fix bug #90\"), run the full pipeline on it, plan it, or resume a delivery."
 argument-hint: <story or Bug id>
 ---
 

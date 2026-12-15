@@ -2,7 +2,7 @@
 
 Claude Code plugin that runs a development project's backlog in its tracker, from a need's writing to its testing.
 
-- **Trackers**: an OpenProject project, an Azure DevOps project, the issues of a Gitea repository, or markdown files on a `backlog` branch of the project's own git repository, chosen by the project's `.claude/backlog.json` (format: [shared/config.md](shared/config.md)).
+- **Trackers**: an OpenProject project, an Azure DevOps project, the issues of a Gitea or GitHub repository, or markdown files on a `backlog` branch of the project's own git repository, chosen by the project's `.claude/backlog.json` (format: [shared/config.md](shared/config.md)).
 - **Delivery**: a story or a standalone Bug is planned, then developed, reviewed, and tested by hand by agents until it is Tested, every step and finding recorded in the tracker. How to develop, review, and test follows the coding practice in context.
 - **Skills**:
 
@@ -10,7 +10,7 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 |---|---|
 | `acam-backlog:backlog-setup` | Tracker configuration, scope, versions, and Epics of a project's backlog (`/acam-backlog:backlog-setup`) |
 | `acam-backlog:epic` | Epics, after an interview |
-| `acam-backlog:user-story` | User stories, after an interview |
+| `acam-backlog:user-story` | User stories, after an interview; a feature developed right away, recorded as a closed story |
 | `acam-backlog:bug` | Bugs and design debt |
 | `acam-backlog:task` | Technical Tasks of a story or Bug |
 | `acam-backlog:backlog` | The whole backlog loaded into context, its changes, and edits across it |
@@ -28,6 +28,7 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 - Windows: [Git for Windows](https://git-scm.com/downloads/win), whose `sh` runs the plugin's hook. Each session checks for it and asks the user to install it when it is missing.
 - For OpenProject or Azure DevOps: a project there and a command that prints an API token (`token_command` in `.claude/backlog.json`).
 - For Gitea: a repository with issues, issue dependencies, and the wiki enabled (and projects, for a board), on an instance whose API serves repository projects (Gitea 28 does), and a command that prints an access token with write access to it.
+- For GitHub (github.com or GitHub Enterprise Server): a repository with issues enabled, a command that prints a token with write access to its issues and to the owner's projects (a classic token with the `repo` and `project` scopes), and git, which reads and writes the wiki page holding the project description.
 
 ## Installation
 
