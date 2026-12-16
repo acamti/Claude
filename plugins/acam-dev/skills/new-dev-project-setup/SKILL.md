@@ -5,7 +5,7 @@ description: Set up a new dev project in the session's folder — interview the 
 
 # New project setup
 
-Turn the session's folder into a ready-to-code project: an approved brief, and every code base scaffolded so that it builds and opens in any IDE. `<skill dir>` = `${CLAUDE_PLUGIN_ROOT}/skills/new-dev-project-setup`; `<Project>` = the session's root folder.
+Turn the session's folder into a ready-to-code project: an approved brief, and every code base scaffolded so that it builds and opens in any IDE. `<skill dir>` = `${CLAUDE_SKILL_DIR}`; `<Project>` = the session's root folder.
 
 ## Hard rules
 
@@ -13,25 +13,34 @@ Turn the session's folder into a ready-to-code project: an approved brief, and e
 - **The user confirms each code base's folder tree** (shown as a tree) before scaffolding, every time.
 - A `<Project>` that already holds source code: stop and ask, since this skill sets up projects with no code yet.
 - Existing `CLAUDE.md` and `.claude/settings.json` content stays as written; this skill adds its sections to `CLAUDE.md` around it.
-- Git is the user's: no `git init`, commit, branch, or remote. A `.gitignore` is written only when `<Project>` is a git repo.
+- Git is the user's: no `git init`, commit, branch, or remote.
 - Databases and hosting are provisioned outside this skill: the brief records the need, and the report asks the user for what the code must receive.
 - No placeholder classes or empty domain code: only the files the toolchain needs to build, run, and test.
+- No shared build-config layer across projects (`Directory.Build.props`, `Directory.Packages.props`, `global.json`): each project's manifest holds its own settings.
 
 ## Procedure
 
 1. **Read** what `<Project>` already holds (`CLAUDE.md`, `README.md`, `.claude/settings.json`): facts there count as answers.
-2. **Interview** — read `<skill dir>/interview.md` and follow it to an approved brief.
+2. **Interview** — read `<skill dir>/interview.md` and follow it to an approved brief. Once a code base's stack is chosen, read that stack's section in `<skill dir>/stack-notes.md`, when it has one: its preferences settle interview choices, and its Interview questions are asked.
 3. **Layout** — per code base, show the folder tree from its architecture style (Architecture styles, Folder layout) and wait for confirmation.
-4. **Versions** — look up the latest stable SDK/framework/CLI on the web; compare with `dotnet --list-sdks`, `node -v`, `uv --version`, etc. When this machine is behind, stop and ask the user to install or update it, then re-check.
+4. **Versions** — look up the latest stable SDK, framework, CLI, and package versions (Research) and compare them with this machine's toolchain. When this machine is behind, stop and ask the user to update it, then re-check.
 5. **Scaffold** each code base (Scaffolding), then add the standard files (Folder layout).
-6. **Docs** — from the brief, write each code base's README with `acam-dev:documentation` (its README format; a database the brief needs is listed with "connection details to come" until the user supplies them), and the CLAUDE.md files (Claude structure).
-7. **Verify** each code base: build, run its tests, and start it once (stop it after it serves). A code base needing a database without its connection details yet: build and test only. Fix until clean; return to step 5 for any scaffold gap.
+6. **Docs** — from the brief, write `<Project>/project-brief.md` (Folder layout), each code base's README with `acam-dev:documentation` (its README format; a database the brief needs is listed with "connection details to come" until the user supplies them), the CLAUDE.md files (Claude structure), and per code base an ADR of its stack choice in the ADR format of `acam-dev:documentation`: the needs it was chosen from as Context, the stack and its conventions with their sources as Decision, the candidates set aside and why under Consequences.
+7. **Verify** each code base: build, run its tests, build its Docker image when it has one, and start it once in the way its shape allows, then stop it. A code base this machine can only build (one needing a database without its connection details yet, a display, or an emulator): build and test, and the report says so. Fix until clean, returning to step 5 for any scaffold gap; ask the user when a fix would change the brief or the confirmed tree.
 8. **Plugin suggestions** — when steps 1–7 hit a stack trap or an instruction of this plugin that was wrong, missing, or unclear, write `<Project>/acam-dev-plugin-suggestion.md`: one section per problem with what happened, the plugin file concerned, and the suggested fix (a stack trap as a ready-to-paste section for `stack-notes.md`).
-9. **Report** — code base paths; each database the brief needs, with what the user must supply (host, port, database name, user, and where the secret goes: the gitignored file or secret store the code reads); and, when step 8 wrote the suggestion file, its path, with the suggestion to open an issue from it in the plugin's repository.
+9. **Report** — code base paths; each database the brief needs, with what the user must supply (host, port, database name, user, and where the secret goes: the gitignored file or secret store the code reads); and, when step 8 wrote the suggestion file, its path, with the suggestion to open an issue from it in the repository the plugin was installed from (its marketplace's `Source` in `claude plugin marketplace list`).
+
+## Research
+
+The interview's stack recommendation and conventions, and step 4's versions, come from current sources searched at run time.
+
+- Before the first search, load `WebSearch` and `WebFetch` (`ToolSearch` with `select:WebSearch,WebFetch`). When they are unavailable or fail, tell the user, go on from general knowledge, and mark each convention and version in the brief `unverified`.
+- Run each code base's research in a subagent (`Agent` tool) that returns only its findings with their source URLs, keeping fetched pages out of this session's context; without the `Agent` tool, run it here.
+- Package versions come from the stack's registry (`npm view <pkg> version`, `dotnet package search <pkg> --exact-match`, `pip index versions <pkg>`, `go list -m -versions <module>`, `cargo search <crate>`); SDK and runtime versions from the official release page.
 
 ## Architecture styles
 
-The interview recommends one per code base; the user decides. Unit names are defaults, adjusted in the confirmed tree.
+The interview recommends one per code base, in the chosen stack's idiom; the user decides. Unit names below are defaults, renamed to the stack's own conventions and adjusted in the confirmed tree.
 
 | Style | Fits | Units and references |
 |---|---|---|
@@ -43,13 +52,13 @@ The interview recommends one per code base; the user decides. Unit names are def
 
 ## Scaffolding
 
-Every stack follows these rules, with the stack's own conventions from general knowledge. For a stack with a section in `<skill dir>/stack-notes.md` (preferences and known traps for it), read that section first and follow it exactly.
+Every stack follows these rules, with the community conventions the brief recorded for it. A stack with a section in `<skill dir>/stack-notes.md` follows that section exactly, above both.
 
 - The latest stable SDK and framework, created with the official scaffolder (`dotnet new`, `npm create vite@latest`, `ng new`, `uv init`…). Where none exists, build the minimal standard project files and ask about anything uncertain.
 - One project or package per unit of the confirmed tree where the stack has a project unit (`.csproj`, workspace package, Python package); folders under `src/` otherwise.
 - Each source project gets its tests where the stack's convention puts them (`src/<Unit>.Tests`, co-located `*.test.ts`, `tests/`), with test discovery configured to the naming standard of `acam-dev:testing` where the runner allows it.
-- Each project's manifest holds its own settings: keep the config files the scaffolder generates, and add no shared build-config layer across projects on top of them (`Directory.Build.props`, `Directory.Packages.props`, `global.json`).
-- When the stack has a solution or workspace file, the IDE shows the root files (`.editorconfig`, `.gitignore`, `CLAUDE.md`, `README.md`) and the `.docker/` and `.pipelines/` files in it.
+- Keep the config files the scaffolder generates in each project.
+- When the stack has a solution or workspace file, the IDE shows the root files (`.editorconfig`, `.gitignore`, `CLAUDE.md`, `README.md`) and the files of `.docker/` and `.pipelines/` when the code base has them.
 - Every package on its latest stable version.
 - Remove the scaffolder's demo content (sample classes, endpoints, pages, counters, logos, sample tests) while keeping the app building and starting, and the test run passing with no tests.
 
@@ -60,16 +69,18 @@ Every stack follows these rules, with the stack's own conventions from general k
 | One | `<Project>` itself |
 | Several | `<Project>/<Spec>` each, `<Spec>` from the brief (`Api`, `Web`, `Collector`) |
 
-`<Project>/LICENSE`, once for the whole project, holds the full standard text of the brief's license with the current year and the copyright holder; a brief with no license gets no `LICENSE` file.
+`<Project>/LICENSE`, once for the whole project, holds the brief's license text fetched from `https://raw.githubusercontent.com/spdx/license-list-data/main/text/<SPDX id>.txt`, its copyright line filled with the current year and the copyright holder; when the fetch fails, ask the user for the text. A brief with no license gets no `LICENSE` file.
+
+`<Project>/project-brief.md`, once for the whole project, keeps the brief's topics no other doc owns, one `##` section each: Problem, Users, MVP scope (with what is explicitly later), Milestones (with target dates). The README and CLAUDE.md own the other topics.
 
 Per code base:
 
 ```
-.docker/         per interview: stays empty, Dockerfile, or Dockerfile + compose.yaml
-.pipelines/      .gitkeep until a pipeline exists
+.docker/         only when the brief gives the code base Docker: its Dockerfile, plus compose.yaml when the brief asks for it
+.pipelines/      only when the brief gives the code base CI/CD pipelines: .gitkeep until a pipeline exists
 src/             all source, one folder per project; a stack whose convention uses another source root (Go `cmd/` + `internal/`, Ruby `lib/`) uses it instead
-.gitignore       git repo only: from the stack's generator (`dotnet new gitignore`, scaffolder's own), plus `.env` and the local secret files the stack uses (`.env.local`…); for a code base at `<Project>` itself, merged into an existing root `.gitignore`
-.editorconfig    the community standard of the stack, unless stack-notes.md names a file
+.gitignore       written whether or not <Project> is a git repo: the stack's generator output (`dotnet new gitignore`, scaffolder's own), adapted to this project — the local secret files its code reads (`.env`, `.env.local`…) and the build, cache, and tool output of what the brief chose (coverage reports, Docker, IDE files); for a code base at `<Project>` itself, merged into an existing root `.gitignore`
+.editorconfig    the file stack-notes.md names for the stack, or else the community standard the brief recorded
 README.md        the README format of `acam-dev:documentation`
 CLAUDE.md        see Claude structure
 <solution or manifest file>   .slnx, package.json, pyproject.toml…
@@ -82,7 +93,7 @@ CLAUDE.md        see Claude structure
 | One | `<Project>/CLAUDE.md` (root file) |
 | Several | `<Project>/CLAUDE.md` with the project-wide rules (purpose, participants, UI language, conventions shared by all code bases, the code base list with each one's role), plus `<Project>/<Spec>/CLAUDE.md` for each code base with rules of its own: its overrides of the root rules, its architecture rule, and its stack-specific commands |
 
-- The root file opens with the project name and one-sentence purpose; its Pointers hold the doc map seeded with `README.md` (format in `acam-dev:documentation`, The doc map); a code base's own CLAUDE.md holds its own map.
+- The root file opens with the project name and one-sentence purpose; its Pointers hold the doc map seeded with `README.md` and `project-brief.md` (format in `acam-dev:documentation`, The doc map); a code base's own CLAUDE.md holds its own map.
 - Each code base's CLAUDE.md holds its **architecture rule** under How to work here, which `acam-dev:design-principles` reads before placing any code:
 
   ```markdown
@@ -92,4 +103,4 @@ CLAUDE.md        see Claude structure
     - A new feature follows the folder shape of an existing one.
   ```
 
-- The plugin's SessionStart hook injects the coding behaviors every project follows (`${CLAUDE_PLUGIN_ROOT}/hooks/behaviors.md`: TDD, testing standard, design principles, documentation, comments, .editorconfig, Boy Scout Rule, secrets), so CLAUDE.md holds only this project's rules: its architecture rule, its build, test, and run commands, the topics its subsystem docs own, and any test convention or sanctioned exception specific to it.
+- The plugin's SessionStart hook injects the coding behaviors every project follows (`${CLAUDE_PLUGIN_ROOT}/hooks/behaviors.md`), so CLAUDE.md holds only this project's rules: its architecture rule, its build, test, and run commands, the topics its subsystem docs own, and any test convention or sanctioned exception specific to it.

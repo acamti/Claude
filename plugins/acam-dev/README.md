@@ -40,7 +40,7 @@ Without auto-update, `/plugin marketplace update acamti` fetches the latest vers
 
 ## Starting a new project
 
-In an empty project folder, run `/acam-dev:new-dev-project-setup`. Claude interviews you to an approved brief (purpose, scope, stack, architecture, data, license…), shows each code base's folder tree for confirmation, scaffolds it on the latest stable SDKs, writes its README and CLAUDE.md, then builds, tests, and starts it once.
+In an empty project folder, run `/acam-dev:new-dev-project-setup`. Claude interviews you to an approved brief (purpose, scope, data, Docker and pipelines, stack, architecture, license…), recommends the stack that best fits the project's needs from current community practice, asks the rest in that stack's own conventions, shows each code base's folder tree for confirmation, scaffolds it on the latest stable SDKs, writes its README, CLAUDE.md, and `project-brief.md` (problem, users, MVP scope, milestones), then builds, tests, and starts it once.
 
 When the setup hits a problem in the plugin itself (a stack trap, a wrong or missing instruction), it writes `acam-dev-plugin-suggestion.md` at the project root. Open an issue with it in this repository, or adapt your own copy of the plugin.
 

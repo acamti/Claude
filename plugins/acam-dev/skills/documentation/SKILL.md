@@ -24,6 +24,7 @@ A new project's map, seeded by `new-dev-project-setup`:
 ```markdown
 - Docs:
   - `README.md` — purpose, setup, commands, folder structure, stack, architecture, conventions
+  - `project-brief.md` — problem, users, MVP scope and what is later, milestones
 ```
 
 - A topic missing from the map belongs to `README.md`; add it to the README's line when it becomes a section there.

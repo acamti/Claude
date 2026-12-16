@@ -1,10 +1,15 @@
 # Stack notes
 
-Per stack, only what general knowledge of it gets wrong: the user's preferences specific to that stack, and traps found while scaffolding. A stack without a section here follows the generic Scaffolding rules alone; a trap found on it is written up as its section in the plugin suggestion file.
+Per stack, only what the community standards found in the interview leave open or get wrong: the user's preferences for that stack, the questions to add to the interview, and traps found while scaffolding.
 
 ## .NET
 
 `<Prefix>` = the namespace prefix from the brief, `<P>` = project name (PascalCase), `<Unit>` = each project from the confirmed tree.
+
+### Interview
+
+- The `AssemblyName` and `RootNamespace` prefix (`<Prefix>`).
+- An API: controllers or minimal API.
 
 ### Preferences
 
@@ -28,5 +33,3 @@ Per stack, only what general knowledge of it gets wrong: the user's preferences 
 - xUnit: use `xunit.v3.mtp-off`, not `xunit`. xunit.v3 otherwise runs on Microsoft.Testing.Platform, which `dotnet test` on .NET 10+ accepts only with a `global.json` opt-in.
 - Self-contained publishing: `PublishSingleFile` (and `IncludeNativeLibrariesForSelfExtract`) in the csproj, `-r <rid> --self-contained` on `dotnet publish`. `SelfContained` in the csproj breaks the test project's reference to it (NETSDK1151).
 - The test templates pin old test packages; update them with the rest.
-- An existing `.sln` becomes `.slnx` with `dotnet sln <P>.sln migrate`, which copies every solution item, local files included (`.claude/settings.local.json`, `.claude/skills/`, `.claude/agents/`): rewrite the generated folders to the solution layout above, then delete the `.sln`.
-- After that migration, rename `<P>.sln.DotSettings` and `<P>.sln.DotSettings.user` to `<P>.slnx.DotSettings` and `<P>.slnx.DotSettings.user`: Rider reads the settings file named after the solution file.

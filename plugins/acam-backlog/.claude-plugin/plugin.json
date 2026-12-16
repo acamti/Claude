@@ -1,6 +1,6 @@
 {
   "name": "acam-backlog",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Orchestrates a dev project's backlog in its tracker (OpenProject, Azure DevOps, the issues of a Gitea or GitHub repository, or markdown files on a branch of its git repository), from a need's writing to its testing: Epics, user stories, Bugs and design debt, Tasks oriented by an architecture review; end-to-end delivery of a story or a standalone Bug by agents that develop it, review the change, and test it by hand until Tested, every step and finding recorded in the tracker; backlog prioritization by dependencies and value; a new project's backlog setup. How to develop, review, and test follows the coding practice in context.",
   "author": {
     "name": "ACAM Services et Conseils TI inc."

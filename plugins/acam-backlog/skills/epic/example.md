@@ -27,11 +27,11 @@ Preparing a commit is the most frequent git operation of the day. Mixed commits 
 - Discard a file's changes
 - Read a file's diff, unified or side by side
 - Write a message and create the commit
+- Amend the last commit
 
 ### Out of scope
-- Amending the last commit — version Later
-- Stashing changes — version Later
-- Resolving merge conflicts — version Later
+- Stashing changes — Epic « Working copy management »
+- Resolving merge conflicts — Epic « Merging »
 - Pushing the commit to the server — Epic « Sync with the remote repository »
 
 ### Constraints and dependencies

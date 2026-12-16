@@ -65,7 +65,7 @@ Description field (CommonMark), headings and labels per `shared/language.md`:
 - <capability the user can see>
 
 ### Out of scope
-- <excluded capability> — <where it goes: another Epic, version Later, no project>
+- <excluded capability> — <where it goes: another Epic, or no project>
 
 ### Constraints and dependencies
 - <…>
