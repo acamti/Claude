@@ -25,7 +25,7 @@ Turn the session's folder into a ready-to-code project: an approved brief, and e
 3. **Layout** — per code base, show the folder tree from its architecture style (Architecture styles, Folder layout) and wait for confirmation.
 4. **Versions** — look up the latest stable SDK, framework, CLI, and package versions (Research) and compare them with this machine's toolchain. When this machine is behind, stop and ask the user to update it, then re-check.
 5. **Scaffold** each code base (Scaffolding), then add the standard files (Folder layout).
-6. **Docs** — from the brief, write `<Project>/project-brief.md` (Folder layout), each code base's README with `acam-dev:documentation` (its README format; a database the brief needs is listed with "connection details to come" until the user supplies them), the CLAUDE.md files (Claude structure), and per code base an ADR of its stack choice in the ADR format of `acam-dev:documentation`: the needs it was chosen from as Context, the stack and its conventions with their sources as Decision, the candidates set aside and why under Consequences.
+6. **Docs** — from the brief, write `<Project>/project-brief.md` (Folder layout), each code base's README with `acam-dev:documentation` (its README format; a database the brief needs is listed with "connection details to come" until the user supplies them), the CLAUDE.md files (Claude structure), and per code base, in its `docs/adr/` with the ADR format of `acam-dev:documentation`, one ADR for each of its stack, its architecture style, and its database engine when it has one: the needs it was chosen from as Context, the choice (with its conventions and their sources, for the stack) as Decision, the candidates set aside and why under Consequences.
 7. **Verify** each code base: build, run its tests, build its Docker image when it has one, and start it once in the way its shape allows, then stop it. A code base this machine can only build (one needing a database without its connection details yet, a display, or an emulator): build and test, and the report says so. Fix until clean, returning to step 5 for any scaffold gap; ask the user when a fix would change the brief or the confirmed tree.
 8. **Plugin suggestions** — when steps 1–7 hit a stack trap or an instruction of this plugin that was wrong, missing, or unclear, write `<Project>/acam-dev-plugin-suggestion.md`: one section per problem with what happened, the plugin file concerned, and the suggested fix (a stack trap as a ready-to-paste section for `stack-notes.md`).
 9. **Report** — code base paths; each database the brief needs, with what the user must supply (host, port, database name, user, and where the secret goes: the gitignored file or secret store the code reads); and, when step 8 wrote the suggestion file, its path, with the suggestion to open an issue from it in the repository the plugin was installed from (its marketplace's `Source` in `claude plugin marketplace list`).
@@ -78,6 +78,7 @@ Per code base:
 ```
 .docker/         only when the brief gives the code base Docker: its Dockerfile, plus compose.yaml when the brief asks for it
 .pipelines/      only when the brief gives the code base CI/CD pipelines: .gitkeep until a pipeline exists
+docs/adr/        the code base's ADRs, starting with those of step 6
 src/             all source, one folder per project; a stack whose convention uses another source root (Go `cmd/` + `internal/`, Ruby `lib/`) uses it instead
 .gitignore       written whether or not <Project> is a git repo: the stack's generator output (`dotnet new gitignore`, scaffolder's own), adapted to this project — the local secret files its code reads (`.env`, `.env.local`…) and the build, cache, and tool output of what the brief chose (coverage reports, Docker, IDE files); for a code base at `<Project>` itself, merged into an existing root `.gitignore`
 .editorconfig    the file stack-notes.md names for the stack, or else the community standard the brief recorded
@@ -93,7 +94,7 @@ CLAUDE.md        see Claude structure
 | One | `<Project>/CLAUDE.md` (root file) |
 | Several | `<Project>/CLAUDE.md` with the project-wide rules (purpose, participants, UI language, conventions shared by all code bases, the code base list with each one's role), plus `<Project>/<Spec>/CLAUDE.md` for each code base with rules of its own: its overrides of the root rules, its architecture rule, and its stack-specific commands |
 
-- The root file opens with the project name and one-sentence purpose; its Pointers hold the doc map seeded with `README.md` and `project-brief.md` (format in `acam-dev:documentation`, The doc map); a code base's own CLAUDE.md holds its own map.
+- The root file opens with the project name and one-sentence purpose; its Pointers hold the doc map seeded with `README.md`, `project-brief.md`, and, for a single code base, `docs/adr/` (format in `acam-dev:documentation`, The doc map); a code base's own CLAUDE.md holds its own map, with its `README.md` and `docs/adr/`.
 - Each code base's CLAUDE.md holds its **architecture rule** under How to work here, which `acam-dev:design-principles` reads before placing any code:
 
   ```markdown

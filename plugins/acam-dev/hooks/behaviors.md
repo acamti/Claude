@@ -13,7 +13,7 @@ Load each skill before the work it covers.
 | Before planning or starting a substantial change — a new feature or capability, a change spanning several units or layers, a new dependency, a change to a public API or data format — first, an architecture review of it, once per change; also an architect's view or a refactoring direction for an area. Without it: a change already reviewed in this context, one piece of a planned whole (a task from a split, a step of an approved plan; the review belongs to the whole), and a fix or change within one unit | `acam-dev:architecture-review` |
 | A review of a change: a branch, a commit range, uncommitted work, or a re-review of earlier findings | `acam-dev:change-review` |
 | A manual or exploratory test of a change in the running app, or its retest | `acam-dev:manual-test` |
-| Writing or changing a doc (README, CLAUDE.md, architecture or decision doc, ADR); finishing any change, to update the docs it made stale | `acam-dev:documentation` |
+| Writing or changing a doc (README, CLAUDE.md, architecture or decision doc, ADR); taking a non-obvious, hard-to-reverse decision, to write its ADR then; finishing any change, to update the docs it made stale | `acam-dev:documentation` |
 
 ## Rules
 

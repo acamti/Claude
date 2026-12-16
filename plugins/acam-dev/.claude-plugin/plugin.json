@@ -1,6 +1,6 @@
 {
   "name": "acam-dev",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Coding behaviors every dev project follows, injected into each session (TDD, testing standard, design principles, documentation, comments, .editorconfig, Boy Scout Rule, secrets), architecture and change reviews, manual tests in the running app, and the setup of a new project on its stack and architecture style.",
   "author": {
     "name": "ACAM Services et Conseils TI inc."

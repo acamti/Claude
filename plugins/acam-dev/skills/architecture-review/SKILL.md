@@ -1,6 +1,6 @@
 ---
 name: architecture-review
-description: Review the architecture of a dev project ahead of an upcoming change, before it is planned or split into work — read the code the change will touch and propose the direction that keeps the code base growing well (restructure, extract, merge, replace, or remove units, a design direction for the new code, an ADR superseding a past decision), or nothing when the current design carries it. Use first, once, before planning or starting any substantial change in a dev project (a new feature, a change across several units or layers, a new dependency, a public API or data format change), and whenever an architecture review, an architect's view, or a refactoring direction is wanted for a feature, a fix, or an area.
+description: Review the architecture of a dev project ahead of an upcoming change, before it is planned or split into work — read the code the change will touch and propose the direction that keeps the code base growing well (restructure, extract, merge, replace, or remove units, a design direction for the new code, an ADR recording a decision or superseding a past one), or nothing when the current design carries it. Use first, once, before planning or starting any substantial change in a dev project (a new feature, a change across several units or layers, a new dependency, a public API or data format change), and whenever an architecture review, an architect's view, or a refactoring direction is wanted for a feature, a fix, or an area.
 ---
 
 # Architecture review
@@ -30,12 +30,13 @@ Before an upcoming change is planned, check whether the current design carries i
    - an abstraction that no longer fits: too narrow (callers work around it), too wide (consumers use a fraction), or unused (remove it);
    - dead code, or a replaced mechanism still running beside its replacement, in the area;
    - a past decision (an ADR, a library, a structure) whose context no longer holds;
+   - a non-obvious, hard-to-reverse decision the change requires (`acam-dev:documentation`, ADRs);
    - code the change needs to test that has no seam for a test double.
    None confirmed: the orientation is `nothing to report`; go to step 6.
 4. **Propose** — for each confirmed signal, one of:
    - **Preparatory restructuring**: the reshaping done before the change, as its own unit of work ordered first, naming what it extracts, merges, replaces, or removes, why, and the tests that pin current behavior first.
    - **Design direction**: how the new code is shaped (where it lives, which unit owns what, what it replaces), given to the work that builds it as its default route.
-   - **ADR**: a decision `acam-dev:documentation`'s ADRs section qualifies, once the user confirms it; the work that applies it writes the ADR, and the superseded one's Status.
+   - **ADR**: a decision `acam-dev:documentation`'s ADRs section qualifies. Once the user confirms it, write the ADR now, in that skill's format, and the superseded one's Status; the work that applies it reads the ADR.
    A proposal the user must decide (Hard rules): ask, all of them in as few rounds as the tool's 4-question limit allows. For a restructure that exceeds the change's own work, the answers are: within the change, before it (Recommended when the change can't be built cleanly without it); recorded as design debt to deliver first, the change waiting until it is done; or recorded as design debt for later, the change built in the current shape.
 5. **Record design debt** — each signal kept out of the change (Hard rules, step 4's answers), under Ownership (behaviors): where the project rules in context say, otherwise in the findings list of the report. Each item: its location, the friction it causes, and the suggested direction as its expected outcome.
 6. **Hand back** the orientation, short, in this format, one line per item and no empty kind:
@@ -47,7 +48,7 @@ Orientation: nothing to report
 Orientation:
 - Preparatory restructuring: <what is extracted, merged, replaced, or removed, where (`path`), why; the tests pinning current behavior>
 - Design direction: <where the new code lives, which unit owns what, what it replaces>
-- ADR: <the decision; the ADR it supersedes>
+- ADR: <the decision; the ADR file written; the ADR it supersedes, if any>
 - Design debt: <short title> — <where it was recorded>
 - Deliver first: <design debt title> — the change waits until it is done
 ```
