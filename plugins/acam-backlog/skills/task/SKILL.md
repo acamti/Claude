@@ -41,9 +41,9 @@ Functional tests enter a project through this Task: a story with `Proposed funct
 
 Each Task's `Size` tells its developer how much of their context it takes, so they hand the rest over at the right time (`acam-backlog:develop-story`, Hand-over). Judge it from the Task alone, by what its developer must read, change, and run, the areas being the paths of its `To do`; whether its code is already known is the developer's call when they start it.
 
-- **S**: a few lines in one or two files, with their tests.
-- **M**: one area of the code base to read and change (a module, a component), with its tests.
-- **L**: several areas or layers, a large area read for the first time, or a heavy test run (the functional test Task across the flow).
+- **S**: one area of the code base to read and change (a module, a component), or a few lines in one or two files, with their tests.
+- **M**: several areas or layers, such as a field or behavior carried from end to end, with their tests; the functional test Task.
+- **L**: a new subsystem, or changes across most layers in many files.
 
 Between two sizes, the larger.
 

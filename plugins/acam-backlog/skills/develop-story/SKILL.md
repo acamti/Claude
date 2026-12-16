@@ -65,12 +65,12 @@ Open work:
 
 A developer cannot measure their context, so the work this run has done stands in for it. A fresh developer reads the skills, the item, and its code before their first change (about 90k tokens), while every turn re-reads the whole context; the points weigh one against the other.
 
-**Points**: S = 1, M = 2, L = 4, from the work item's `Size` (`acam-backlog:task`). A work item with none (a Bug, a finding) counts M; a Task you create gets its `Size` from the Task template. An S whose `To do` lies mostly in code this run has not read counts M. Each work item closed in this run adds its points; a rejected one adds 1.
+**Points**: S = 1, M = 2, L = 4, from the work item's `Size` (`acam-backlog:task`). A work item with none (a Bug, a finding) counts M; a Task you create gets its `Size` from the Task template. Each work item closed in this run adds its points; a rejected one adds 1.
 
 At step 4, once this run has closed or rejected a work item, take the first that matches:
 
 1. **6 points or more**: go on only when the points done plus those of every open work item stay within 8; otherwise hand the rest over.
-2. **The next work item is an L, or an M whose `To do` lies mostly in code this run has not read**: hand the rest over.
+2. **The next work item is an L**: hand the rest over.
 3. Otherwise go on.
 
 ## Handoff comment
