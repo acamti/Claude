@@ -1,6 +1,6 @@
 # Tracker configuration
 
-Read by backlog-setup, for the locked statuses, and whenever a command stops on the file, its token, a name, or the files tracker's git. `scripts/tracker.py` reads `.claude/backlog.json`, found from the working directory upward, else in `$CLAUDE_PROJECT_DIR`. The file is committed with the project and holds names and commands only; the token comes from `token_command`.
+Read by backlog-setup, for the locked statuses, and whenever a command stops on the file, its token, a name, or the files tracker's git. `scripts/tracker.py` reads `.claude/backlog.json`, found from the working directory upward, else in `$CLAUDE_PROJECT_DIR`; `tracker.py --config <file> <verb>` reads that file instead, for the project in the working directory (migrate-backlog's other tracker). The file is committed with the project and holds names and commands only; the token comes from `token_command`.
 
 | Key | Value |
 |---|---|

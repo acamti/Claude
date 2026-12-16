@@ -1,6 +1,7 @@
 """The consumer project's .claude/backlog.json (format: shared/config.md), shared by the backlog scripts.
 
-Found from the working directory upward, else in CLAUDE_PROJECT_DIR. Holds no secret: the tracker's token
+Found from the working directory upward, else in CLAUDE_PROJECT_DIR; ACAM_BACKLOG_CONFIG (set by tracker.py's
+--config) names another file, read for the project in the working directory. Holds no secret: the tracker's token
 comes from its token command, run by the tracker's client.
 """
 import json
@@ -12,9 +13,15 @@ from pathlib import Path
 
 SHARED = Path(__file__).resolve().parents[1] / "shared"
 CONFIG_DOC = SHARED / "config.md"
+OVERRIDE = "ACAM_BACKLOG_CONFIG"  # a configuration file read instead of the project's own
 
 
 def _path():
+    if os.environ.get(OVERRIDE):
+        path = Path(os.environ[OVERRIDE]).expanduser().resolve()
+        if not path.is_file():
+            sys.exit(f"{path} (--config) is not a file")
+        return path
     starts = [Path.cwd()] + ([Path(os.environ["CLAUDE_PROJECT_DIR"])] if os.environ.get("CLAUDE_PROJECT_DIR") else [])
     for start in starts:
         for folder in [start, *start.parents]:
@@ -89,6 +96,8 @@ def run(command):
 
 
 PATH = _path()
+# The project's folder: the one holding .claude/, or the working directory for a file given with --config.
+PROJECT_DIR = Path.cwd() if os.environ.get(OVERRIDE) else PATH.parent.parent
 CONFIG = _load(PATH)
 LANGUAGE = CONFIG.get("language") or "en"
 TERMS = _terms(LANGUAGE)

@@ -113,7 +113,7 @@ Read its `RESULT` block. Each `NOTE` naming missing work, a limit, or a defect t
 
 ## Finish
 
-Notify with the outcome, then report in chat: each round (phase, result, Bugs or findings, fixes made in review), the Tasks and Bugs closed (a standalone Bug: the findings handled), the items filed along the way (Tasks under the story, Bugs left for the user to triage), the hypotheses the tester assumed (its `HYPOTHESES`, or after a resume the findings whose source is `Hypothesis`), its one-offs, its `CHECKS` line, and the item's status. Every hypothesis is for the user to confirm or reject. End with the log's path, and ask them to run `/clear` before their next request, so it starts from a small context.
+Notify with the outcome, then report in chat: each round (phase, result, Bugs or findings, fixes made in review), the Tasks and Bugs closed (a standalone Bug: the findings handled), the items filed along the way (Tasks under the story, Bugs left for the user to triage), the hypotheses the tester assumed (its `HYPOTHESES`, or after a resume the findings whose source is `Hypothesis`), its `CHECKS` line, and the item's status. Every hypothesis is for the user to confirm or reject. End with the log's path, and ask them to run `/clear` before their next request, so it starts from a small context.
 
 ## Notify
 

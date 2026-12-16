@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from concepts import BOARD_TYPES, COLUMNS, CONCEPTS, LABEL
-from config import CONFIG, CONFIG_DOC, PATH as CONFIG_PATH, term
+from config import CONFIG, CONFIG_DOC, PATH as CONFIG_PATH, PROJECT_DIR, term
 
 SECTION = CONFIG.get("files") or {}
 BRANCH = SECTION.get("branch") or "backlog"
@@ -73,7 +73,7 @@ def _require_git(minimum=GIT_MIN):
 
 def _main_tree():
     """The root of the repository's main working tree, from any of its worktrees."""
-    start = CONFIG_PATH.parent.parent
+    start = PROJECT_DIR
     r = _git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=start, check=False)
     if r.returncode:  # git is recent enough (_require_git), so this is a folder outside any repository
         sys.exit(f"{start} is not in a git repository ({r.stderr.strip()[:ERROR_SHOWN]}): the files tracker keeps "
@@ -451,7 +451,8 @@ def set_description(text):
 
 def versions():
     _start()
-    return [{k: v[k] for k in ("name", "status", "due")} for v in _project_file()[2]]
+    return [{k: v.get(k) or ("" if k == "description" else None) for k in ("name", "status", "due", "description")}
+            for v in _project_file()[2]]
 
 
 def create_version(name, due=None, description=""):
@@ -570,6 +571,12 @@ def dependencies(ids):
     """(dependent, prerequisite) pairs among ids."""
     _start()
     return {(k, a) for k, i in _all().items() if k in ids for a, _ in i["_deps"] if a in ids}
+
+
+def relations(ids):
+    """{(dependent, prerequisite): reason} among ids."""
+    _start()
+    return {(k, a): reason for k, i in _all().items() if k in ids for a, reason in i["_deps"] if a in ids}
 
 
 def add_dependency(item_id, after, reason=""):

@@ -16,7 +16,7 @@ Write Bugs anyone can reproduce: a starting point, steps, the actual outcome, an
 - **The Bug describes the divergence.** Its Tasks hold the correction. Design debt's `Expected result` states the target shape (which units, what each owns, what goes away), never the steps to reach it.
 - One Bug = one divergence. Split a report showing several. A branch review is the exception: `acam-backlog:review-story` files all its findings in one Bug, in its own format.
 - **Once the interview passes the Good-enough check, create the Bug in the tracker and place it in the backlog without asking for approval.** The user reviews and edits it there; the full text never goes in the chat.
-- **A Bug goes under an Epic in a locked status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`) only with the user's approval**: `create` refuses it until the JSON has `"confirmed": true`. A Bug found by `acam-backlog:review-story` or `acam-backlog:test-story` goes under the tested story instead, already approved; its version and parent come from the calling skill. On a standalone Bug they post their findings as a comment on it, in their own format. Changing an existing Bug goes through `acam-backlog:backlog`.
+- **A Bug goes under an Epic in a locked status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`) only with the user's approval**: `create` refuses it until the JSON has `"confirmed": true`. A Bug found by `acam-backlog:develop-story`, `acam-backlog:review-story`, or `acam-backlog:test-story` goes under the story being delivered instead, already approved; its version and parent come from the calling skill. On a standalone Bug they post their findings as a comment on it, in their own format. Changing an existing Bug goes through `acam-backlog:backlog`.
 
 ## Sources
 
@@ -86,7 +86,7 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context                       
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create bug <scratchpad>/bug.json   # creates the Bug
 ```
 
-`bug.json`; `version` and `parent` (the Epic, or the tested story) only when the user or the calling skill chose them; `confirmed`: `true` when the user approved a locked Epic, and on a Bug that `acam-backlog:review-story` or `acam-backlog:test-story` files under the tested story:
+`bug.json`; `version` and `parent` (the Epic, or the story being delivered) only when the user or the calling skill chose them; `confirmed`: `true` when the user approved a locked Epic, and on a Bug that `acam-backlog:develop-story`, `acam-backlog:review-story`, or `acam-backlog:test-story` files under the story being delivered:
 
 ```json
 {"subject": "...", "description": "...", "version": "MVP", "parent": 12}

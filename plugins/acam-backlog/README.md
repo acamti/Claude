@@ -14,6 +14,7 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 | `acam-backlog:bug` | Bugs and design debt |
 | `acam-backlog:task` | Technical Tasks of a story or Bug |
 | `acam-backlog:backlog` | The whole backlog loaded into context, its changes, and edits across it |
+| `acam-backlog:migrate-backlog` | A backlog's open work (or all of it) moved to another tracker, verified, and the project switched to it |
 | `acam-backlog:prioritize-backlog` | Development order by dependencies and value (`/acam-backlog:prioritize-backlog`) |
 | `acam-backlog:deliver-story` | End-to-end delivery of a story or Bug (`/acam-backlog:deliver-story <id>`) |
 | `acam-backlog:develop-story` | Development phase, run by the `story-developer` agent |

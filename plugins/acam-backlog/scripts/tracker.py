@@ -1,6 +1,8 @@
 """The backlog's one entry point, on the project and tracker of .claude/backlog.json (shared/config.md).
 
-Usage: python tracker.py <verb> ...
+Usage: python tracker.py [--config <file>] <verb> ...
+  --config <file>                           # acts on the tracker of this configuration file instead of the
+                                            # project's .claude/backlog.json, for the project in the working directory
   Setup (backlog-setup)
     init "<project name>"                   # files: creates the backlog branch, or attaches the existing one;
                                             # gitea, github: creates the labels and board the repository lacks
@@ -30,6 +32,11 @@ Usage: python tracker.py <verb> ...
     ranking <out_dir>                       # items to rank, dependencies, current order -> <out_dir>/backlog-ranking.md
     rank <plan.json>                        # priorities, new dependencies, then the whole order
     place <place.json>                      # priorities, new dependencies, then one item's slot
+  Migration (migrate-backlog), the import and verify on the destination's --config
+    export <dir> [--all]                    # the open work (items not Closed or Rejected, and their ancestors)
+                                            # -> <dir>/backlog-export.json, and its summary; --all: every item
+    import <dir> [--plan]                   # into the empty destination, resumable; --plan: checks and counts only
+    verify <dir>                            # every difference between the destination and the export, else VERIFIED
 """
 import sys
 
@@ -39,6 +46,7 @@ if sys.version_info < (3, 9):  # str.removeprefix and the rest of the scripts; t
 sys.dont_write_bytecode = True  # the plugin's folder stays free of __pycache__ (it holds the machine's paths)
 
 import json
+import os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -65,6 +73,11 @@ def _id(text):
 
 
 def main(args):
+    if args[:1] == ["--config"]:
+        if len(args) < 3:
+            sys.exit(__doc__)
+        os.environ["ACAM_BACKLOG_CONFIG"] = args[1]  # config.OVERRIDE; config.py reads it once, at its import
+        args = args[2:]
     verb, rest = (args[0], args[1:]) if args else (None, [])
     n = len(rest)
     if verb in ("init", "check", "describe", "versions"):
@@ -108,6 +121,14 @@ def main(args):
             return ranking.context(rest[0])
         if verb in ("rank", "place") and n == 1:
             return getattr(ranking, verb)(_json(rest[0]))
+    elif verb in ("export", "import", "verify"):
+        from backlog import migrate
+        if verb == "export" and n in (1, 2) and rest[1:] in ([], ["--all"]):
+            return migrate.export(rest[0], rest[1:] == ["--all"])
+        if verb == "import" and n in (1, 2) and rest[1:] in ([], ["--plan"]):
+            return migrate.import_(rest[0], rest[1:] == ["--plan"])
+        if verb == "verify" and n == 1:
+            return migrate.verify(rest[0])
     sys.exit(__doc__)
 
 

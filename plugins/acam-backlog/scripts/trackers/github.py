@@ -313,8 +313,8 @@ def _milestone_number(name):
 
 
 def versions():
-    return [{"name": m["title"], "status": m["state"], "due": (m.get("due_on") or "")[:10] or None}
-            for m in _milestones()]
+    return [{"name": m["title"], "status": m["state"], "due": (m.get("due_on") or "")[:10] or None,
+             "description": m.get("description") or ""} for m in _milestones()]
 
 
 def create_version(name, due=None, description=""):
@@ -400,8 +400,8 @@ def children(item_id):
 
 
 def comments(item_id):
-    """[{"text", "created"}], oldest first."""
-    return [{"text": c["body"], "created": c["created_at"]}
+    """[{"text", "created", "author"}], oldest first."""
+    return [{"text": c["body"], "created": c["created_at"], "author": (c.get("user") or {}).get("login")}
             for c in _paged(f"{R}/issues/{item_id}/comments") if c.get("body")]
 
 
@@ -486,12 +486,27 @@ def dependencies(ids):
     return {(k, a) for k in ids if k in blocked for a in _blockers(k) if a in ids}
 
 
+def reason_comment(after, reason):
+    """The comment on the dependent issue that holds a dependency's reason."""
+    return f"{term('Depends on')} #{after}: {reason}"
+
+
+def relations(ids):
+    """{(dependent, prerequisite): reason} among ids; the reason is read from its comment on the dependent issue."""
+    found = {}
+    for k, a in sorted(dependencies(ids)):
+        prefix = reason_comment(a, "")
+        texts = [c["text"].strip() for c in comments(k) if c["text"].strip().startswith(prefix)]
+        found[(k, a)] = texts[-1][len(prefix):].strip() if texts else ""
+    return found
+
+
 def add_dependency(item_id, after, reason=""):
     if after in _blockers(item_id):
         return
     call("POST", f"{R}/issues/{item_id}/dependencies/blocked_by", {"issue_id": _issue(after)["id"]})
     if reason:
-        add_comment(item_id, f"{term('Depends on')} #{after}: {reason}")
+        add_comment(item_id, reason_comment(after, reason))
 
 
 # --- Board --------------------------------------------------------------------------------------------------------

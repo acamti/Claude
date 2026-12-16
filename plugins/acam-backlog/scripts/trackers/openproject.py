@@ -6,6 +6,7 @@ versions, description, updated, start, finish.
 """
 import base64
 import json
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -20,6 +21,9 @@ PAGE = 1000  # cards per board column read; the embedded results otherwise stop 
 PAGE_SIZE = 500  # work packages per request; the instance caps larger pages
 HTTP_TIMEOUT = 60  # seconds per request: a large page takes a few; an unreachable host fails instead of hanging
 ERROR_SHOWN = 1000  # characters of an error response shown: enough for the instance's message, short in chat
+STATUS_STEPS = 12  # transitions reach_status walks at most: a delivery's statuses, and room for free ones
+DELIVERY_LINE = ["In progress", "Developed", "In testing", "Tested", "Closed"]  # a delivery's statuses, in order
+SIDE_STATUSES = {"Rejected": -0.5, "On hold": 0.5, "Test failed": 2.5}  # each just after the line's status it leaves
 
 
 def _section():
@@ -165,7 +169,8 @@ def set_description(text):
 
 
 def versions():
-    return [{"name": v["name"], "status": v["status"], "due": v.get("endDate")}
+    return [{"name": v["name"], "status": v["status"], "due": v.get("endDate"),
+             "description": (v.get("description") or {}).get("raw") or ""}
             for v in _elements(f"/api/v3/projects/{PROJECT}/versions")]
 
 
@@ -207,10 +212,36 @@ def children(item_id):
     return [_item(w) for w in _elements(f"/api/v3/work_packages?pageSize={PAGE_SIZE}&filters={filters}&sortBy={sort}")]
 
 
+_user_names = {}
+
+
+def _user_name(link):
+    """The display name of an activity's user; its id when the account cannot read users."""
+    href = (link or {}).get("href")
+    if not href:
+        return None
+    if href not in _user_names:
+        try:
+            _user_names[href] = (link.get("title") or call("GET", href)["name"])
+        except SystemExit:
+            _user_names[href] = f"user {href.rsplit('/', 1)[1]}"
+    return _user_names[href]
+
+
+def _generated(activity):
+    """A note OpenProject writes itself, one italic line in the reader's language: on a journal of field changes
+    when it reschedules an item (a child's or predecessor's dates changed), or in place of a comment its author
+    cleared later."""
+    text = activity["comment"]["raw"].strip()
+    marked = bool(activity.get("details")) or activity.get("updatedAt") != activity.get("createdAt")
+    return marked and "\n" not in text and re.fullmatch(r"_[^_].*[^_]_", text) is not None
+
+
 def comments(item_id):
-    """[{"text", "created"}], oldest first."""
-    return [{"text": a["comment"]["raw"], "created": a["createdAt"]}
-            for a in _elements(f"/api/v3/work_packages/{item_id}/activities") if (a.get("comment") or {}).get("raw")]
+    """[{"text", "created", "author"}], oldest first; OpenProject's own rescheduling notes left out."""
+    return [{"text": a["comment"]["raw"], "created": a["createdAt"], "author": _user_name(a["_links"].get("user"))}
+            for a in _elements(f"/api/v3/work_packages/{item_id}/activities")
+            if (a.get("comment") or {}).get("raw") and not _generated(a)]
 
 
 def add_comment(item_id, text):
@@ -263,6 +294,45 @@ def update(item_id, **fields):
     return _item(call("PATCH", f"/api/v3/work_packages/{item_id}", body))
 
 
+def _allowed_statuses(item_id):
+    """{concept or own name: href} of the statuses the workflow lets the item move to from its current one."""
+    wp = call("GET", f"/api/v3/work_packages/{item_id}")
+    form = call("POST", f"/api/v3/work_packages/{item_id}/form", {"lockVersion": wp["lockVersion"]})
+    return {_concept("statuses", s["title"]): s["href"]
+            for s in form["_embedded"]["schema"]["status"]["_links"].get("allowedValues", [])}
+
+
+def reach_status(item_id, status):
+    """Sets a status the workflow reaches only through others (a migration's New -> Developed), one allowed
+    transition at a time along the delivery's line (DELIVERY_LINE), never past the status sought; toward a free
+    status, through free statuses only. Returns the statuses passed through."""
+    current = item(item_id)["status"]
+    path, seen = [], {current}
+    line = DELIVERY_LINE
+    # How far along the line a status is: free ones before it, a side one just after the status it leaves.
+    reach = lambda s: line.index(s) if s in line else SIDE_STATUSES.get(s, -1)
+    while current != status:
+        allowed = _allowed_statuses(item_id)
+        if status in allowed:
+            nxt = status
+        else:
+            if status in CONCEPTS["statuses"]:
+                ahead = [s for s in allowed if s in line and reach(current) < reach(s) < reach(status)]
+                nxt = max(ahead, key=reach, default=None)  # the furthest step short of the status sought
+            else:
+                nxt = next((s for s in allowed if s not in CONCEPTS["statuses"] and s not in seen), None)
+            if not nxt or len(path) >= STATUS_STEPS:
+                sys.exit(f"#{item_id} stays {current}: from there its type's workflow allows "
+                         f"{', '.join(allowed) or 'no status'}, none leading to {status} (passed: "
+                         f"{' -> '.join(path) or 'none'}). Allow the transition, or the status for this type, in "
+                         f"OpenProject's workflows, then rerun")
+        update(item_id, status=nxt)
+        path.append(nxt)
+        seen.add(nxt)
+        current = nxt
+    return path
+
+
 # --- Dependencies -------------------------------------------------------------------------------------------------
 
 # Relation types meaning "from" must wait for "to", and their reverse.
@@ -270,17 +340,21 @@ WAITS_FOR = {"follows", "blocked", "required"}
 WAITED_BY = {"precedes", "blocks", "requires"}
 
 
-def dependencies(ids):
-    """(dependent, prerequisite) pairs among ids, from the relations between them."""
-    pairs = set()
+def relations(ids):
+    """{(dependent, prerequisite): reason} among ids, from the relations between them."""
+    found = {}
     for r in _paged("/api/v3/relations", {}):
         a, b = _link_id(r["_links"]["from"]), _link_id(r["_links"]["to"])
         if a in ids and b in ids:
-            if r["type"] in WAITS_FOR:
-                pairs.add((a, b))
-            elif r["type"] in WAITED_BY:
-                pairs.add((b, a))
-    return pairs
+            pair = (a, b) if r["type"] in WAITS_FOR else (b, a) if r["type"] in WAITED_BY else None
+            if pair:
+                found[pair] = found.get(pair) or r.get("description") or ""
+    return found
+
+
+def dependencies(ids):
+    """(dependent, prerequisite) pairs among ids, from the relations between them."""
+    return set(relations(ids))
 
 
 def add_dependency(item_id, after, reason=""):

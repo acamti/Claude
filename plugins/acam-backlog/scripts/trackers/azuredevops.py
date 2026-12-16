@@ -168,7 +168,8 @@ def _iterations():
 
 
 def versions():
-    return [{"name": n["name"], "status": "open", "due": _date((n.get("attributes") or {}).get("finishDate"))}
+    return [{"name": n["name"], "status": "open", "due": _date((n.get("attributes") or {}).get("finishDate")),
+             "description": ""}
             for n in _iterations()]
 
 
@@ -253,7 +254,9 @@ def comments(item_id):
     while True:
         page = call("GET", f"wit/workItems/{item_id}/comments?order=asc&$top=200"
                            + (f"&continuationToken={token}" if token else ""), version="7.1-preview.4")
-        found += [{"text": c["text"], "created": c["createdDate"]} for c in page["comments"] if not c.get("isDeleted")]
+        found += [{"text": c["text"], "created": c["createdDate"],
+                   "author": (c.get("createdBy") or {}).get("displayName")}
+                  for c in page["comments"] if not c.get("isDeleted")]
         token = page.get("continuationToken")
         if not token:
             return found
@@ -329,15 +332,21 @@ def update(item_id, **fields):
 
 # --- Dependencies -------------------------------------------------------------------------------------------------
 
-def dependencies(ids):
-    """(dependent, prerequisite) pairs among ids, from the Predecessor and Successor links between them."""
-    pairs = set()
+def relations(ids):
+    """{(dependent, prerequisite): reason} among ids, from the Predecessor and Successor links between them."""
+    found = {}
     for i in _batch(sorted(ids)):
         for r in i["_relations"]:
             other = _id(r["url"]) if r["rel"].startswith("System.LinkTypes.Dependency") else None
             if other in ids:
-                pairs.add((i["id"], other) if r["rel"] == PREDECESSOR else (other, i["id"]))
-    return pairs
+                pair = (i["id"], other) if r["rel"] == PREDECESSOR else (other, i["id"])
+                found[pair] = found.get(pair) or (r.get("attributes") or {}).get("comment") or ""
+    return found
+
+
+def dependencies(ids):
+    """(dependent, prerequisite) pairs among ids, from the Predecessor and Successor links between them."""
+    return set(relations(ids))
 
 
 def add_dependency(item_id, after, reason=""):
