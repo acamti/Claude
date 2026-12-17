@@ -14,6 +14,7 @@ Turn the session's folder into a ready-to-code project: an approved brief, and e
 - A `<Project>` that already holds source code: stop and ask, since this skill sets up projects with no code yet.
 - Existing `CLAUDE.md` and `.claude/settings.json` content stays as written; this skill adds its sections to `CLAUDE.md` around it.
 - Git is the user's: no `git init`, commit, branch, or remote.
+- `<Project>` holds only the project: suggestions about this plugin go to its repository as an issue (step 8).
 - Databases and hosting are provisioned outside this skill: the brief records the need, and the report asks the user for what the code must receive.
 - No placeholder classes or empty domain code: only the files the toolchain needs to build, run, and test.
 - No shared build-config layer across projects (`Directory.Build.props`, `Directory.Packages.props`, `global.json`): each project's manifest holds its own settings.
@@ -27,8 +28,12 @@ Turn the session's folder into a ready-to-code project: an approved brief, and e
 5. **Scaffold** each code base (Scaffolding), then add the standard files (Folder layout).
 6. **Docs** — from the brief, write `<Project>/project-brief.md` (Folder layout), each code base's README with `acam-dev:documentation` (its README format; a database the brief needs is listed with "connection details to come" until the user supplies them), the CLAUDE.md files (Claude structure), and per code base, in its `docs/adr/` with the ADR format of `acam-dev:documentation`, one ADR for each of its stack, its architecture style, and its database engine when it has one: the needs it was chosen from as Context, the choice (with its conventions and their sources, for the stack) as Decision, the candidates set aside and why under Consequences.
 7. **Verify** each code base: build, run its tests, build its Docker image when it has one, and start it once in the way its shape allows, then stop it. A code base this machine can only build (one needing a database without its connection details yet, a display, or an emulator): build and test, and the report says so. Fix until clean, returning to step 5 for any scaffold gap; ask the user when a fix would change the brief or the confirmed tree.
-8. **Plugin suggestions** — when steps 1–7 hit a stack trap or an instruction of this plugin that was wrong, missing, or unclear, write `<Project>/acam-dev-plugin-suggestion.md`: one section per problem with what happened, the plugin file concerned, and the suggested fix (a stack trap as a ready-to-paste section for `stack-notes.md`).
-9. **Report** — code base paths; each database the brief needs, with what the user must supply (host, port, database name, user, and where the secret goes: the gitignored file or secret store the code reads); and, when step 8 wrote the suggestion file, its path, with the suggestion to open an issue from it in the repository the plugin was installed from (its marketplace's `Source` in `claude plugin marketplace list`).
+8. **Plugin suggestions** — when steps 1–7 hit a stack trap or an instruction of this plugin that was wrong, missing, or unclear, you open the issue for it; the user only approves:
+   1. Draft one issue in the conversation: title `new-dev-project-setup: <stacks or topic>`, body with one section per problem — what happened, the plugin file concerned, and the suggested fix (a stack trap as a ready-to-paste section for `stack-notes.md`).
+   2. Find the plugin's repository: the `Source` of its marketplace in `claude plugin marketplace list`; for a local folder, its git remote (`git -C <folder> remote get-url origin`).
+   3. Show the draft and the repository, and ask the user (`AskUserQuestion`) whether to open it. Declined: drop it.
+   4. Accepted: open it with the credentials this session has for that host — on GitHub, `gh issue create --repo <owner>/<repo> --title "<title>" --body-file -` with the body on stdin; elsewhere, the forge's CLI or issues API. Check by reading back the issue URL. When no credential works, tell the user how to give this session access (`gh auth login`, or a token for the forge's API), then retry.
+9. **Report** — code base paths; each database the brief needs, with what the user must supply (host, port, database name, user, and where the secret goes: the gitignored file or secret store the code reads); and, when step 8 opened an issue, its URL.
 
 ## Research
 

@@ -480,10 +480,11 @@ def _blockers(item_id):
             if i.get("repository_url") == f"{API}{R}"}
 
 
-def dependencies(ids):
-    """(dependent, prerequisite) pairs among ids."""
+def dependencies(ids, dependents=None):
+    """(dependent, prerequisite) pairs among ids; only those whose dependent is in dependents, when given."""
     blocked = {i["number"] for i in _issues() if (i.get("issue_dependencies_summary") or {}).get("blocked_by", 1)}
-    return {(k, a) for k in ids if k in blocked for a in _blockers(k) if a in ids}
+    wanted = ids if dependents is None else set(ids) & set(dependents)
+    return {(k, a) for k in wanted if k in blocked for a in _blockers(k) if a in ids}
 
 
 def reason_comment(after, reason):

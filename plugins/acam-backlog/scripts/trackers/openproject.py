@@ -352,9 +352,10 @@ def relations(ids):
     return found
 
 
-def dependencies(ids):
-    """(dependent, prerequisite) pairs among ids, from the relations between them."""
-    return set(relations(ids))
+def dependencies(ids, dependents=None):
+    """(dependent, prerequisite) pairs among ids, from the relations between them; only those whose dependent is in
+    dependents, when given."""
+    return {(k, a) for k, a in relations(ids) if dependents is None or k in dependents}
 
 
 def add_dependency(item_id, after, reason=""):

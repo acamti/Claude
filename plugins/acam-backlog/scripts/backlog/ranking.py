@@ -31,6 +31,11 @@ def _ranked(items):
             and (i["type"] == "User story" or (i["type"] == "Bug" and not under_story(i)))]
 
 
+def _dependencies(items, ranked_ids):
+    """(dependent, prerequisite) pairs whose dependent is a ranked item: the only ones the ranking reads."""
+    return t.dependencies(set(items), ranked_ids)
+
+
 def _current_order(items):
     """(where, ids in their current order)."""
     ranked = _ranked(items)
@@ -49,7 +54,7 @@ def context(out_dir):
     p = t.project()
     items = _items()
     ranked = _ranked(items)
-    deps = t.dependencies(set(items))
+    deps = _dependencies(items, {i["id"] for i in ranked})
     out = [f"# {p['name']} ({p['identifier']}) — backlog", "", p["description"], "",
            "## Versions"] + [f"- {v['name']} ({v['status']}, due {v['due'] or '—'})" for v in t.versions()]
     out += ["", f"## To rank ({len(ranked)})", ""]
@@ -117,7 +122,7 @@ def _apply(plan, items, deps):
 def rank(plan):
     items = _items()
     ranked_ids = {i["id"] for i in _ranked(items)}
-    deps = t.dependencies(set(items))
+    deps = _dependencies(items, ranked_ids)
     order = plan["order"]
     errors = [f"#{k} is not a backlog item to rank" for k in order if k not in ranked_ids]
     errors += [f"#{k} is missing from order" for k in sorted(ranked_ids - set(order))]
@@ -154,7 +159,7 @@ def place(plan):
         sys.exit(f"NOTHING APPLIED\n#{before} is not a ranked item of {where}: "
                  + ", ".join(f"#{k}" for k in sequence if k in ranked_ids))
     sequence.insert(sequence.index(before) if before is not None else len(sequence), item)
-    deps = t.dependencies(set(items))
+    deps = _dependencies(items, ranked_ids)
     errors = _order_errors(sequence, plan, items, deps, item)
     errors += [f"#{item} is missing from priorities"] if item not in _new_priorities(plan) else []
     errors += _priority_errors(plan, items, ranked_ids, deps)

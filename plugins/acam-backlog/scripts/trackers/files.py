@@ -567,10 +567,11 @@ def update(item_id, **fields):
 
 # --- Dependencies -------------------------------------------------------------------------------------------------
 
-def dependencies(ids):
-    """(dependent, prerequisite) pairs among ids."""
+def dependencies(ids, dependents=None):
+    """(dependent, prerequisite) pairs among ids; only those whose dependent is in dependents, when given."""
     _start()
-    return {(k, a) for k, i in _all().items() if k in ids for a, _ in i["_deps"] if a in ids}
+    return {(k, a) for k, i in _all().items() if k in ids and (dependents is None or k in dependents)
+            for a, _ in i["_deps"] if a in ids}
 
 
 def relations(ids):

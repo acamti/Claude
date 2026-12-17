@@ -363,9 +363,11 @@ def _blockers(item_id):
             if (i.get("repository") or {}).get("full_name", REPO) == REPO}
 
 
-def dependencies(ids):
-    """(dependent, prerequisite) pairs among ids."""
-    return {(k, a) for k in ids for a in _blockers(k) if a in ids}
+def dependencies(ids, dependents=None):
+    """(dependent, prerequisite) pairs among ids; only those whose dependent is in dependents, when given.
+    Each dependent read costs one request, so callers name the few they need."""
+    wanted = ids if dependents is None else set(ids) & set(dependents)
+    return {(k, a) for k in wanted for a in _blockers(k) if a in ids}
 
 
 def reason_comment(after, reason):
