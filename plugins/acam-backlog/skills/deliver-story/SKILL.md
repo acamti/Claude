@@ -14,7 +14,6 @@ Take one item from untouched to Tested with as little of the user as possible: p
 - **This session orchestrates; agents do the work.** Each phase runs in a new background agent: `acam-backlog:story-developer`, `acam-backlog:story-reviewer`, `acam-backlog:story-tester`. Never develop, review, or test here; never run two agents at once (they share the checkout).
 - **Every decision comes from state** (Next step), never from memory of earlier turns, so a stopped run resumes by running this skill again.
 - **Planning and delivery run in separate sessions.** A run that interviewed the user in Plan stops after it (Plan's last step); they start delivery in a fresh session, since every orchestrator turn re-reads the whole session and the interview would ride along in all of them.
-- **Fix rounds are capped**: 3, plus the rounds the user grants (Escalate). A round starts each time the developer runs after a finished review or test, since it then works on their findings (Bugs, or a standalone Bug's `**Findings**`). Every loop passes through Develop, so the cap bounds every run; only the user raises it, by a set number of rounds.
 - **The user is needed only for** a planning question, an escalation (Escalate), a preflight failure, or the interview of an item filed from an agent's `NOTE`. Everything else is decided here or by the agents. Once the first agent has started, every question to them is preceded by a notification (Notify) when the project configures one.
 - **Starting this skill approves**: the status moves the agents' skills make, with the dates and Epic closing `status` applies (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`), setting an interrupted In testing item back to Developed, the phase and `**Findings**` comments below, and the notifications (Notify), sent directly through the project's notifier.
 - The item is never moved to Closed.
@@ -25,7 +24,7 @@ Take one item from untouched to Tested with as little of the user as possible: p
 The commands act on the project of `.claude/backlog.json`; one stopping on that file, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`.
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" state <id>                         # compact: status, PARENT, LAST_DELIVERY, LAST_REVIEW, ROUND_LIMIT, OPEN_FINDINGS, HOLD, children (On hold: ANSWERED/WAITING)
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" state <id>                         # compact: status, PARENT, LAST_DELIVERY, LAST_REVIEW, OPEN_FINDINGS, HOLD, children (On hold: ANSWERED/WAITING)
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>                          # full text, only when a step needs it (Plan, Escalate)
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <id> <scratchpad>/delivery-<n>.md   # a new name per comment; agents share the scratchpad and post its comment.md
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" status <id> "<status>"
@@ -34,8 +33,6 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" status <id> "<status>"
 `OPEN_FINDINGS`: the `**Findings**` comments posted on the item since its developer's last `**Delivered**` comment. `HOLD`: the item's own On hold, `ANSWERED` when a comment follows its `**Waiting**`.
 
 After each agent, comment on the item: `**Delivery** — round <n> · <development | review | test>: <result> (`<sha>`)`, result being `done`, `partial` (`PARTIAL`, the rest handed over), `no findings`, `Bug #<id>`, `Bugs #<id>, …`, `<n> findings`, or `blocked`: <reason>, followed by ` · fixed in review: <n>` when a review's `FIXED` line has any, and ` · filed: #<id>, …` when its `FILED` line lists any. A step's round is `LAST_DELIVERY`'s round (1 when there is none), plus one for a Develop when that comment is a review or a test with any result but `blocked`. These comments are the run's memory, written with the markers and results of `${CLAUDE_PLUGIN_ROOT}/shared/language.md`, which `state` matches.
-
-When the user grants fix rounds, comment `**Delivery** — extension: +<k> rounds`; `state` adds them to `ROUND_LIMIT` and keeps them out of `LAST_DELIVERY`.
 
 ## Run log
 
@@ -87,7 +84,7 @@ After each step, return here.
 
 ### Develop, Review, Test
 
-A Develop whose round would exceed `ROUND_LIMIT`: Escalate instead, asking whether to grant more fix rounds. Otherwise start the agent with the `Agent` tool, `run_in_background: true`, and wait for its notification. Task message, all on one line each, `<Item>` being `Story` or `Bug`:
+Start the agent with the `Agent` tool, `run_in_background: true`, and wait for its notification. Task message, all on one line each, `<Item>` being `Story` or `Bug`:
 
 | Step | `subagent_type` | Task message |
 |---|---|---|
@@ -98,16 +95,15 @@ A Develop whose round would exceed `ROUND_LIMIT`: Escalate instead, asking wheth
 Read its `RESULT` block. Each `NOTE` naming missing work, a limit, or a defect that its `FILED` line doesn't cover: file it now (Ownership in the backlog rules); work the item needs is a Task under a story, or, on a standalone Bug, a comment `**Findings** — delivery · `<sha>`` with one `#### <n>. <title>` block per point, stating what is missing and its source. Comment on the item (Tracker state), then:
 
 - Develop `DONE` → Next step; open work the developer had still left (a child, or a `**Findings**` comment posted before it started): Escalate. `PARTIAL` → Next step. `BLOCKED` → Escalate.
-- Review or Test `DONE`/`BUGS` → Next step; the next development is a new round (Hard rules). `BLOCKED` → Escalate.
+- Review or Test `DONE`/`BUGS` → Next step; the next development is a new round (Tracker state). `BLOCKED` → Escalate.
 - No `RESULT` block (the agent died or hit its limit): start the same step once more; a second failure: Escalate.
 - The agent can't start (the `Agent` call is denied): Escalate.
 
 ## Escalate
 
 1. Notify (Notify) with the item, the reason, and the question or the item to look at.
-2. Stop and tell the user in chat what is needed, with the log's path. For the fix-round cap, ask with `AskUserQuestion`: continue with +1, +2, or +3 rounds (or their own number), or stop here.
+2. Stop and tell the user in chat what is needed, with the log's path.
 3. Act on their answer:
-   - More rounds: post the extension comment (Tracker state), then Next step.
    - Stop: the run ends; the item keeps its status and open findings. A later run of this skill asks again.
    - Any other answer (in chat or as a comment in the tracker on the item concerned): an answer given in chat is posted as that comment (or as a comment on the item), so the next agent reads it; then Next step.
 

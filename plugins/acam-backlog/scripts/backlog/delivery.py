@@ -23,9 +23,7 @@ from trackers import backend as t
 
 DELIVERY, WAITING, DELIVERED, FINDINGS = (f"**{term(w)}**" for w in ("Delivery", "Waiting", "Delivered", "Findings"))
 PHASE = re.compile(rf"{re.escape(DELIVERY)} — {re.escape(term('round'))} \d+ · ")
-GRANT = re.compile(rf"{re.escape(DELIVERY)} — {re.escape(term('extension'))}\s*:\s*\+(\d+) {re.escape(term('round'))}s?")
 REVIEW = re.compile(rf"· {re.escape(term('review'))}\s*:")
-BASE_ROUND_LIMIT = 4  # round 1 plus 3 fix rounds
 
 
 def _today():
@@ -74,13 +72,10 @@ def state(item_id):
     print(f"#{i['id']} [{i['type']}] status {i['status']}")
     print(_parent_line(i))
     texts = [c["text"] for c in t.comments(item_id)]
-    delivery = [x for x in texts if x.startswith(DELIVERY)]
-    phases = [x for x in delivery if PHASE.match(x)]
+    phases = [x for x in texts if PHASE.match(x)]
     print(f"LAST_DELIVERY {phases[-1] if phases else 'none'}")
     reviews = [x for x in phases if REVIEW.search(x)]
     print(f"LAST_REVIEW {reviews[-1] if reviews else 'none'}")
-    granted = sum(int(m.group(1)) for m in map(GRANT.match, delivery) if m)
-    print(f"ROUND_LIMIT {BASE_ROUND_LIMIT + granted}")
     delivered = [n for n, x in enumerate(texts) if x.startswith(DELIVERED)]
     since = texts[delivered[-1] + 1:] if delivered else texts
     print(f"OPEN_FINDINGS {sum(x.startswith(FINDINGS) for x in since)}")
