@@ -73,7 +73,7 @@ Read the item with `state`, and its branch (a local or `origin` branch whose nam
 | Item Closed, Rejected, or Tested, or On hold with no `HOLD` line (held by the user) | Stop; report its status (Tested: Finish) |
 | Item On hold, `HOLD WAITING` | Escalate |
 | Item On hold, `HOLD ANSWERED` | `status <id> "In progress"`, then Develop |
-| No branch | Plan: read `${CLAUDE_SKILL_DIR}/plan.md` and follow it; a story that already has children: its step 4 only |
+| No branch | Plan: read `${CLAUDE_SKILL_DIR}/plan.md` and follow it |
 | Item In testing (a test was interrupted) | `status <id> "Developed"`, then Test |
 | A child On hold and `WAITING` | Escalate |
 | An open child, or `OPEN_FINDINGS` above 0 | Develop |
@@ -113,7 +113,7 @@ Read its `RESULT` block. Each `NOTE` naming missing work, a limit, or a defect t
 
 ## Finish
 
-Notify with the outcome, then report in chat: each round (phase, result, Bugs or findings, fixes made in review), the Tasks and Bugs closed (a standalone Bug: the findings handled), the items filed along the way (Tasks under the story, Bugs left for the user to triage), the hypotheses the tester assumed (its `HYPOTHESES`, or after a resume the findings whose source is `Hypothesis`), its `CHECKS` line, and the item's status. Every hypothesis is for the user to confirm or reject. End with the log's path, and ask them to run `/clear` before their next request, so it starts from a small context.
+Notify with the outcome, then report in chat: each round (phase, result, Bugs or findings, fixes made in review), the Tasks and Bugs closed (a standalone Bug: the findings handled), the items filed along the way (Tasks under the story, Bugs left for the user to triage), the UX/UI choices the developers made where neither the direction nor the reference settled them (their `HYPOTHESES`, or after a resume the `UX/UI hypotheses` lines of the `**Delivered**` comments), the hypotheses the tester assumed (its `HYPOTHESES`, or after a resume the findings whose source is `Hypothesis`), its `CHECKS` line, and the item's status. Every hypothesis is for the user to confirm or reject. End with the log's path, and ask them to run `/clear` before their next request, so it starts from a small context.
 
 ## Notify
 

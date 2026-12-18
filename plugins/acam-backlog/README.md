@@ -3,7 +3,7 @@
 Claude Code plugin that runs a development project's backlog in its tracker, from a need's writing to its testing.
 
 - **Trackers**: an OpenProject project, an Azure DevOps project, the issues of a Gitea or GitHub repository, or markdown files on a `backlog` branch of the project's own git repository, chosen by the project's `.claude/backlog.json` (format: [shared/config.md](shared/config.md)).
-- **Delivery**: a story or a standalone Bug is planned, then developed, reviewed, and tested by hand by agents until it is Tested, every step and finding recorded in the tracker. How to develop, review, and test follows the coding practice in context.
+- **Delivery**: a story or a standalone Bug is planned (its Tasks, with the architecture and UX/UI directions recorded on the story and the decisions committed on its branch), then developed, reviewed, and tested by hand by agents until it is Tested, every step and finding recorded in the tracker. How to develop, review, and test follows the coding practice in context.
 - **Skills**:
 
 | Skill | Covers |

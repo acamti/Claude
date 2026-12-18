@@ -37,6 +37,8 @@
 
   "To do": "À faire",
   "Pointers": "Repères",
+  "Architecture": "Architecture",
+  "UX/UI direction": "Direction UX/UI",
   "Depends on": "Dépend de",
   "Migrated from": "Migré depuis",
   "Done when": "Terminé quand",
@@ -62,6 +64,7 @@
   "Automated tests": "Tests automatisés",
   "Checked in the app": "Vérifié dans l'app",
   "Not covered": "Non couvert",
+  "UX/UI hypotheses": "Hypothèses UX/UI",
   "Findings": "Constats",
   "Added": "Ajouté",
   "fixed": "corrigé",
@@ -79,6 +82,7 @@
 
   "Test": "Test",
   "Criteria checked": "Critères vérifiés",
+  "UX/UI items checked": "Points UX/UI vérifiés",
   "Beyond the criteria": "Au-delà des critères",
   "Not tested": "Non testé",
   "open findings": "constats ouverts",

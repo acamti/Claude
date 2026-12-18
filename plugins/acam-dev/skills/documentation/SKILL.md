@@ -31,6 +31,7 @@ A new project's map, seeded by `new-dev-project-setup`:
 - A topic missing from the map belongs to `README.md`; add it to the README's line when it becomes a section there.
 - A project without a `Docs:` entry (created before this skill): build it from the docs in the repo and what each one covers, and add it to CLAUDE.md in the same change.
 - A map without the `docs/adr/` line gets it with the project's first ADR.
+- A project with a user interface gets the line `` `docs/ux-ui.md` — UX/UI reference: users, visual identity, components, patterns, wording, interaction, platforms `` with its first UX/UI review (`acam-dev:ux-review`), which owns that doc's content.
 
 ### Splitting a topic out
 

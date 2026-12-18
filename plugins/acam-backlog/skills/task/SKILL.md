@@ -22,16 +22,21 @@ Turn one user story or Bug (the parent) into 1..n technical Tasks: together they
 
 1. **Read the parent** with `show <id>` (Tracker). Note its existing children (`CHILD`); split only what they leave uncovered.
 2. **Read the code base**: CLAUDE.md, README, the projects and files the parent touches, existing patterns to follow, test layout. For a Bug, locate its cause.
-3. **Architecture**: run an architecture review of the parent's change before splitting it, giving it the parent and, as the area's next changes, the other children of its Epic (`show <epic id>`, its `CHILD` lines; for a Bug under a story, that story's Epic). Its orientation feeds the split:
+3. **Architecture**: run an architecture review of the parent's change before splitting it, giving it the parent and, as the area's next changes, the other children of its Epic (`show <epic id>`, its `CHILD` lines; for a Bug under a story, that story's Epic). An orientation other than `nothing to report` is posted on the parent as its `**Architecture**` comment (Review comments), so the developer reads its why. It feeds the split:
    - nothing to report: split in the current shape;
    - a preparatory restructuring: its own Task or Tasks, ordered first;
    - a design direction: in the `To do` of the Task that builds that code, as its default route;
-   - an ADR: written by the Task that applies the decision, with the superseded ADR's status;
+   - an ADR: written by the review; the Task that applies the decision names it in its `Pointers`;
    - design debt kept out of the parent: a Bug under Ownership (backlog rules);
    - a design debt to deliver first: create no Task, and tell the user, or the caller, which Bug comes first.
-4. **Split** into Tasks by the coding practice in context, ordered by dependency, each settling the error paths and edge cases of what it builds (Hard rules) and given its `Size`. Add the functional test Task the parent qualifies for (next section).
-5. **Ask** about open choices, technical and edge-case (Hard rules), and settle them before drafting.
-6. **Create** the Tasks with the Task template, in order (Tracker), and give the user their subjects and URLs with a coverage table: each acceptance criterion and proposed functional test (story) or the `Expected result` (Bug) → the Task(s) that deliver it, plus one row « preparation » → the preparatory restructuring Tasks.
+4. **UX/UI**: run a UX/UI review of the parent's change, with the same inputs plus the app's whole scope: the project's description and every Epic with the subjects of its stories and Bugs (`context <epic id>`, or `context` when the parent has no Epic; Tracker). When the doc map in `CLAUDE.md` has no UX/UI reference yet, the review lays its foundations: give it also the full text of every Epic and of the other stories of the parent's Epic (`show` each). A direction other than `nothing to report` is posted on the parent as its `**UX/UI direction**` comment (Review comments): the developer builds the interface from it, and the tester checks it as part of the parent's expectations. It feeds the split:
+   - each item of the direction: in the `To do` of the Task that builds it, named as the direction states it, and in that Task's `Done when` as a check observed in the app;
+   - the reference rules the review added or replaced: already written by the review, no Task;
+   - each `Hypothesis`: kept in the comment, and listed for the user in the report (step 7);
+   - UX/UI debt kept out of the parent: a Bug under Ownership.
+5. **Split** into Tasks by the coding practice in context, ordered by dependency, each settling the error paths and edge cases of what it builds (Hard rules) and given its `Size`. Add the functional test Task the parent qualifies for (next section).
+6. **Ask** about open choices, technical and edge-case (Hard rules), and settle them before drafting.
+7. **Create** the Tasks with the Task template, in order (Tracker), and give the user their subjects and URLs with a coverage table: each acceptance criterion and proposed functional test (story) or the `Expected result` (Bug) → the Task(s) that deliver it, one row « preparation » → the preparatory restructuring Tasks, and one row « UX/UI direction » → the Tasks that build it. The docs the reviews wrote (ADRs, the UX/UI reference) stay uncommitted in the checkout: a calling skill commits them itself; a split the user asked for directly names each one in the report, for the user to commit with the work.
 
 ## Functional test Task
 
@@ -52,6 +57,7 @@ Between two sizes, the larger.
 The set:
 - [ ] Everything the parent requires maps to a Task; no Task builds something the parent doesn't ask for, beyond the architecture step's preparatory restructuring.
 - [ ] Every orientation item of the architecture step is in a Task, as step 3 places it.
+- [ ] Every item of the UX/UI direction is in the `To do` and `Done when` of the Task that builds it, as step 4 places it.
 - [ ] A functional test Task exists exactly when Functional test Task says.
 - [ ] No two Tasks change the same thing.
 - [ ] The order and dependencies let each Task start once its predecessors are done.
@@ -87,13 +93,29 @@ Description field (CommonMark), short, headings and labels per `shared/language.
 
 Skip `Pointers` or `Depends on` when empty. Subject: a short imperative phrase (`Parse the hunk headers of a diff`). The parent is set in the tracker, so the description never links or restates it.
 
+## Review comments
+
+Strict, in the project's language with its labels per `shared/language.md`, each posted once per split, before the Tasks are created, with `comment` (Tracker). Each carries the review's hand-back lines, translated, after its marker and the commit the review read:
+
+```markdown
+**Architecture** — `<sha>`
+- <each orientation line>
+```
+
+```markdown
+**UX/UI direction** — `<sha>`
+- <each direction line, exact texts verbatim in the UI's language>
+```
+
 ## Tracker
 
 The commands act on the project of `.claude/backlog.json`; one stopping on that file, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`.
 
 ```bash
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>                             # an item's text, status, version, parent, URL, children
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context [<epic id>]                   # the project's description, every Epic with its stories' and Bugs' subjects, the given Epic's text
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create task <scratchpad>/tasks.json   # creates the Tasks, each in its parent's version
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <id> <scratchpad>/<name>.md   # posts a review comment; a new name per comment
 ```
 
 `tasks.json`, Tasks in dependency order; `"confirmed": true` on each only when the user approved a Closed or Rejected parent:
