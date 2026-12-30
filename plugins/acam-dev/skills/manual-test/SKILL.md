@@ -1,6 +1,6 @@
 ---
 name: manual-test
-description: Test a change by hand in the running app of a dev project — build and launch it on its local setup, verify each expected behavior with exact inputs, then try to break it (inputs, state, environment, errors, neighbors) — and report each behavior passed or failed and each defect reproduced, with its steps, current and expected result, and impact. Use whenever a change, a branch, a bug fix, or a feature is to be tested manually, tried out, QA'd, explored, or retested in the app.
+description: Test a change by hand in the running app of a dev project — build and launch it on its local setup, verify each expected behavior with exact inputs, then try to break it (inputs, rules, state, environment, errors, neighbors) — and report each behavior passed or failed and each defect reproduced, with its steps, current and expected result, and impact. Use whenever a change, a branch, a bug fix, or a feature is to be tested manually, tried out, QA'd, explored, or retested in the app.
 argument-hint: "[branch | start sha for a retest]"
 ---
 
@@ -14,6 +14,7 @@ Find the defects in a change by using the app the way its users will, then tryin
 - **The app runs on its local setup** (README, `CLAUDE.md`), never against production data. A setup that needs a shared system holding real data: ask the user before starting it. The data the test created is removed before finishing.
 - A test worktree is removed before finishing, whatever the outcome.
 - **A defect is only what you reproduced at least twice**; a one-off you could not reproduce goes in the report's One-offs.
+- **A defect is what someone using the app can meet**: through its interface, commands, and the files and settings it has them edit, with ordinary failures (network down, disk full, a file open elsewhere) and the other instances the change's context names. A contrived case (an internal file edited by hand, a file or folder made to collide with one of the app's, commands overlapped in a loop when the context names one user, a request no page or client sends, a value far past any real one) is a defect only when it loses, corrupts, or exposes data, or gets around a rule the app enforces; otherwise it goes in the report's Contrived cases, since fixing it costs more than it is worth.
 - A known defect the caller passes is never reported again as a defect; the report names it when the test meets it.
 - **The test runs in this session.** No subagents.
 
@@ -34,7 +35,7 @@ Find the defects in a change by using the app the way its users will, then tryin
 4. **Plan** — write the test list in chat, briefly:
    - each expected behavior as one or more checks with the exact input and the expected result;
    - each fixed defect: its expected result, then its neighbors (same input family, same code path);
-   - the attacks (Exploration) on what the change touches: on a first test, every area that applies; on a retest, the areas the change since the previous sha touches (`git diff --stat <sha> HEAD` in the workspace);
+   - the attacks (Exploration) on what the change touches: on a first test, every area that applies; on a retest, only what the change since the previous sha could break (`git diff <sha> HEAD` in the workspace), the previous test having covered the rest;
    - the points to aim at first, at the top of the list.
 5. **Test** — launch and drive the app with the `run` skill; without it, start the app as the README says and drive it through its interface (CLI, HTTP, browser). For each check, record the exact input, the observed output (message, exit code, screen, data), and the commit. A divergence is a candidate defect: reproduce it again and reduce it to the smallest steps that trigger it. A candidate matching a fixed defect is a regression; one matching a known defect is no defect (Hard rules).
 6. **Expected results** — each candidate's expected result cites its source: the behavior's source, the docs, or the platform's documented behavior. When none settles it, ask the user, gathering every open question into as few `AskUserQuestion` calls as its 4-question limit allows. When nobody can answer (an unattended run), take the most plausible result as a hypothesis, source `Hypothesis: <why>`, and list it under Hypotheses.
@@ -46,6 +47,7 @@ Find the defects in a change by using the app the way its users will, then tryin
 Past the expected behaviors, attack what the change touches. Pick what applies:
 
 - **Input** — empty, missing, whitespace-only, very long, Unicode and accents, spaces and special characters in paths or names, wrong type or format, boundary values, duplicates.
+- **Rules** — get around each rule the change enforces: a forbidden action through another path (direct URL, API call, shortcut, import, back button), a step skipped or done out of order, another user's data or a missing right, a limit or validation bypassed (split amounts, edited request, client-side check alone).
 - **State** — first use with no data, large data, the action repeated or undone, interrupted mid-way, run twice at once, stale state after a change outside the app.
 - **Environment** — Windows and Linux line endings and paths, missing permission, missing or unreachable dependency, slow or failing network.
 - **Errors** — every error path the change or code implies: message is clear, nothing crashes, nothing is half-written, exit code or status is right.
@@ -78,6 +80,7 @@ Strict, in English unless the caller asks for another language; inputs, paths, c
 <reproduced <n> times at `<sha>`; regression of <fixed defect>; environment, logs>
 
 **Known defects met** <defect> — still present
+**Contrived cases** <the input or state — what happened>
 **One-offs** <what happened, the input, why it could not be reproduced>
 **Not tested** <behavior or area — why> | nothing
 **Hypotheses** <defect n — the assumed expected result>

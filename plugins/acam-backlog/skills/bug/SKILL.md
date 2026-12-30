@@ -13,7 +13,7 @@ Write Bugs anyone can reproduce: a starting point, steps, the actual outcome, an
 - **A Bug exists only when the actual and expected outcomes diverge.** An expected outcome needs a source or the user's confirmation; until it has one, it is a question for the user, and a new need is a user story (`acam-backlog:user-story`). Design debt is filed when it costs something concrete in a change the project makes or plans, and cites what it diverges from (an architecture rule or convention of the code base, an ADR, a design principle of the coding practice in context); a matter of taste is no Bug.
 - **Interview until the Bug passes the Good-enough check**, unless the run is unattended (next rule). Go back to the user as many rounds as needed, with `AskUserQuestion` and 2–4 proposed answers (recommended first); write only what the user confirmed or a source backs.
 - **An unattended run (`acam-backlog:deliver-story`'s agents) interviews nobody.** A crash, hang, data loss, unhandled error, or unclear error message is a Bug with source `expected behavior of any software`. Design debt cites the rule, convention, or ADR it diverges from. Any other expected outcome no source settles is the one a user would expect, with source `Hypothesis`: <what is assumed>, and the agent reports each hypothesis.
-- **The Bug describes the divergence.** Its Tasks hold the correction. Design debt's `Expected result` states the target shape (which units, what each owns, what goes away), never the steps to reach it.
+- **The Bug describes the divergence**, and the cause when the evidence shows it (`Additional information`). Its Tasks hold the correction. Design debt's `Expected result` states the target shape (which units, what each owns, what goes away), never the steps to reach it.
 - One Bug = one divergence. Split a report showing several. A branch review is the exception: `acam-backlog:review-story` files all its findings in one Bug, in its own format.
 - **Once the interview passes the Good-enough check, create the Bug in the tracker and place it in the backlog without asking for approval.** The user reviews and edits it there; the full text never goes in the chat.
 - **A Bug goes under an Epic in a locked status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`) only with the user's approval**: `create` refuses it until the JSON has `"confirmed": true`. A Bug found by `acam-backlog:develop-story`, `acam-backlog:review-story`, or `acam-backlog:test-story` goes under the story being delivered instead, already approved; its version and parent come from the calling skill. On a standalone Bug they post their findings as a comment on it, in their own format. Changing an existing Bug goes through `acam-backlog:backlog`.
@@ -45,6 +45,7 @@ Sources for the expected outcome: a story's acceptance criterion, a spec or doc,
 - [ ] `Expected result` is concrete, cites its source, and clearly diverges from `Actual result`.
 - [ ] `Impact` names who is affected, how badly, and the workaround if any (design debt: what slows or breaks, and the risk if it is left).
 - [ ] One divergence, with no proposed fix.
+- [ ] `Route` is `known` only when the evidence shows the cause at its `path:line` and a single obvious correction; otherwise it is `open`.
 - [ ] No open question remains, and every statement comes from evidence, a source, or the user.
 
 ## Bug template
@@ -53,6 +54,8 @@ Description field (CommonMark), headings and labels per `shared/language.md`:
 
 ```markdown
 **Source** <functional test | code review | report | design debt> — <version, commit, or branch; environment>
+
+**Route** <known | open: <what is left to find>>
 
 ### Starting point
 <…>
@@ -72,10 +75,10 @@ Description field (CommonMark), headings and labels per `shared/language.md`:
 <who is affected, severity, frequency; workaround if any>
 
 ### Additional information
-<logs, screenshots, related story or commit; reproducibility: always / sometimes (frequency)>
+<logs, screenshots, related story or commit; the cause, `path:line`, when known; reproducibility: always / sometimes (frequency)>
 ```
 
-Skip `Additional information` when empty. Subject: a short phrase naming the symptom (`Staging a hunk fails on a CRLF file`; design debt: the friction, `Each new file state edits three switches`).
+`Route` picks the developer who fixes the Bug (`acam-backlog:deliver-story`); its word comes first on its line, since `state` reads it. Skip `Additional information` when empty. Subject: a short phrase naming the symptom (`Staging a hunk fails on a CRLF file`; design debt: the friction, `Each new file state edits three switches`).
 
 ## Tracker
 

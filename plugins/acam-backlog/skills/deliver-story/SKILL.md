@@ -6,15 +6,14 @@ argument-hint: <story or Bug id>
 
 # Deliver story
 
-Take one item from untouched to Tested with as little of the user as possible: plan it in one session, where they can answer, then deliver it from a fresh session that runs one fresh agent per phase (develop, review, test) and loops until the test passes and every finding is closed. The test runs only on a branch whose last review found nothing (`review: no findings`), since code a review sends back changes before it ships and its test would be redone. The item is a user story, or a **standalone Bug**: a Bug whose parent is no `User story` (`PARENT none` or an Epic). A standalone Bug is its own unit of work: nothing is created under it, and every finding on it is a `**Findings**` comment on it, which the next development handles.
+Take one item from untouched to Tested with as little of the user as possible: plan it with agents whose questions you put to the user, then run one fresh agent per phase (develop, review, test) and loop until the test passes and every finding is closed. The test runs only on a branch whose last review found nothing (`review: no findings`), since code a review sends back changes before it ships and its test would be redone. The item is a user story, or a **standalone Bug**: a Bug whose parent is no `User story` (`PARENT none` or an Epic). A standalone Bug is its own unit of work: nothing is created under it, and every finding on it is a `**Findings**` comment on it, which the next development handles.
 
 ## Hard rules
 
 - **Input: the item's id.** Missing, or neither a `User story` nor a `Bug`: ask the user for it before anything else. A Bug under a `User story`: tell the user and deliver that story, which develops the Bug as one of its children.
-- **This session orchestrates; agents do the work.** Each phase runs in a new background agent: `acam-backlog:story-developer`, `acam-backlog:story-reviewer`, `acam-backlog:story-tester`. Never develop, review, or test here; never run two agents at once (they share the checkout).
+- **This session orchestrates; agents do the work**, each on the model and effort its definition sets: `acam-backlog:story-ux-designer`, `acam-backlog:story-architect`, and `acam-backlog:story-planner` in Plan, then a new background agent per phase, `acam-backlog:story-developer` or `acam-backlog:story-senior-developer`, `acam-backlog:story-reviewer`, `acam-backlog:story-tester`. Never plan, develop, review, or test here, so this session stays small; never run two agents at once (they share the checkout).
 - **Every decision comes from state** (Next step), never from memory of earlier turns, so a stopped run resumes by running this skill again.
-- **Planning and delivery run in separate sessions.** A run that interviewed the user in Plan stops after it (Plan's last step); they start delivery in a fresh session, since every orchestrator turn re-reads the whole session and the interview would ride along in all of them.
-- **The user is needed only for** a planning question, an escalation (Escalate), a preflight failure, or the interview of an item filed from an agent's `NOTE`. Everything else is decided here or by the agents. Once the first agent has started, every question to them is preceded by a notification (Notify) when the project configures one.
+- **The user is needed only for** a planning question, an escalation (Escalate), a preflight failure, or the interview of an item filed from an agent's `NOTE`. Everything else is decided here or by the agents. Once the first developer has started, every question to them is preceded by a notification (Notify) when the project configures one.
 - **Starting this skill approves**: the status moves the agents' skills make, with the dates and Epic closing `status` applies (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`), setting an interrupted In testing item back to Developed, the phase and `**Findings**` comments below, and the notifications (Notify), sent directly through the project's notifier.
 - The item is never moved to Closed.
 - **Every run keeps a log** (Run log), created right after the item's id is known; a run that misbehaved is diagnosed from its log first. Never log a secret (token, password, `.env` value).
@@ -24,13 +23,13 @@ Take one item from untouched to Tested with as little of the user as possible: p
 The commands act on the project of `.claude/backlog.json`; one stopping on that file, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`.
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" state <id>                         # compact: status, PARENT, LAST_DELIVERY, LAST_REVIEW, OPEN_FINDINGS, HOLD, children (On hold: ANSWERED/WAITING)
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" state <id>                         # compact: status, PARENT, LAST_DELIVERY, LAST_REVIEW, OPEN_FINDINGS, HOLD, NEXT, children (On hold: ANSWERED/WAITING)
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>                          # full text, only when a step needs it (Plan, Escalate)
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <id> <scratchpad>/delivery-<n>.md   # a new name per comment; agents share the scratchpad and post its comment.md
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" status <id> "<status>"
 ```
 
-`OPEN_FINDINGS`: the `**Findings**` comments posted on the item since its developer's last `**Delivered**` comment. `HOLD`: the item's own On hold, `ANSWERED` when a comment follows its `**Waiting**`.
+`OPEN_FINDINGS`: the `**Findings**` comments posted on the item since its developer's last `**Delivered**` comment. `HOLD`: the item's own On hold, `ANSWERED` when a comment follows its `**Waiting**`. `NEXT #<id> ROUTE <known | open>`: the work item to develop next and its route (`acam-backlog:task`, Route), absent when no work item is open.
 
 After each agent, comment on the item: `**Delivery** — round <n> · <development | review | test>: <result> (`<sha>`)`, result being `done`, `partial` (`PARTIAL`, the rest handed over), `no findings`, `Bug #<id>`, `Bugs #<id>, …`, `<n> findings`, or `blocked`: <reason>, followed by ` · fixed in review: <n>` when a review's `FIXED` line has any, and ` · filed: #<id>, …` when its `FILED` line lists any. A step's round is `LAST_DELIVERY`'s round (1 when there is none), plus one for a Develop when that comment is a review or a test with any result but `blocked`. These comments are the run's memory, written with the markers and results of `${CLAUDE_PLUGIN_ROOT}/shared/language.md`, which `state` matches.
 
@@ -84,17 +83,18 @@ After each step, return here.
 
 ### Develop, Review, Test
 
-Start the agent with the `Agent` tool, `run_in_background: true`, and wait for its notification. Task message, all on one line each, `<Item>` being `Story` or `Bug`:
+Start the agent with the `Agent` tool, `run_in_background: true`, no `model`, and wait for its notification. Task message, all on one line each, `<Item>` being `Story` or `Bug`:
 
 | Step | `subagent_type` | Task message |
 |---|---|---|
-| Develop | `acam-backlog:story-developer` | `<Item> #<id>, branch <branch>, project <identifier>, repo <absolute repo path>, log <log>, tool <absolute path of run_log.py>.` |
+| Develop, `NEXT` with `ROUTE known`, or no `NEXT` | `acam-backlog:story-developer` | `<Item> #<id>, branch <branch>, project <identifier>, repo <absolute repo path>, log <log>, tool <absolute path of run_log.py>.` |
+| Develop, `NEXT` with `ROUTE open` | `acam-backlog:story-senior-developer` | the same |
 | Review | `acam-backlog:story-reviewer` | the same, plus, when `LAST_REVIEW` exists, its outcome: `Previous review: Bug #<id>.`, `Previous review: findings at <sha>.`, or `Previous review: no findings at <sha>.` |
 | Test | `acam-backlog:story-tester` | the same as Develop |
 
 Read its `RESULT` block. Each `NOTE` naming missing work, a limit, or a defect that its `FILED` line doesn't cover: file it now (Ownership in the backlog rules); work the item needs is a Task under a story, or, on a standalone Bug, a comment `**Findings** — delivery · `<sha>`` with one `#### <n>. <title>` block per point, stating what is missing and its source. Comment on the item (Tracker state), then:
 
-- Develop `DONE` → Next step; open work the developer had still left (a child, or a `**Findings**` comment posted before it started): Escalate. `PARTIAL` → Next step. `BLOCKED` → Escalate.
+- Develop `DONE` → Next step; open work the developer had still left (a child, or a `**Findings**` comment posted before it started): Escalate. `PARTIAL` → Next step; two in a row that closed and rejected nothing: Escalate. `BLOCKED` → Escalate.
 - Review or Test `DONE`/`BUGS` → Next step; the next development is a new round (Tracker state). `BLOCKED` → Escalate.
 - No `RESULT` block (the agent died or hit its limit): start the same step once more; a second failure: Escalate.
 - The agent can't start (the `Agent` call is denied): Escalate.
@@ -113,7 +113,7 @@ Notify with the outcome, then report in chat: each round (phase, result, Bugs or
 
 ## Notify
 
-Sent before each question to the user once the first agent has started (an escalation, an item's interview, any `AskUserQuestion`), and at Finish. Plan and Preflight ask in chat only, since they are at the terminal then.
+Sent before each question to the user once the first developer has started (an escalation, an item's interview, any `AskUserQuestion`), and at Finish. Plan and Preflight ask in chat only, since they are at the terminal then.
 
 Write the text to a new `<scratchpad>/notify-<n>.txt`, in the project's language: `[<identifier>] <Story | Bug> #<id> « <subject> » — <finished: Tested | needs you: <reason>>`, then the item's URL on its own line. `<subject>` is the item's subject, read from `show <id>`'s second line (`state` omits it). Send it with `python "${CLAUDE_PLUGIN_ROOT}/scripts/notify.py" send <scratchpad>/notify-<n>.txt`, which runs the project's notifier (`notify` in `.claude/backlog.json`, `${CLAUDE_PLUGIN_ROOT}/shared/config.md`): `SENT` and the notifier's output, or `NOTIFY none` when there is none, the chat report being the notification then.
 

@@ -1,6 +1,6 @@
 ---
 name: change-review
-description: Review a change in a dev project — a branch since its base, a commit range, or the uncommitted work — against the acam-dev coding behaviors and skills and plain correctness, confirm its tests are green, fix its low-risk findings (docs, comments, formatting), and report every other non-minor finding with its rule, location, current and expected result, and impact; also re-reviews earlier findings. Use whenever reviewing, checking, or auditing a branch, commits, or a coding session's changes in a dev project against its coding standards; use it over the built-in code-review.
+description: Review a change in a dev project — a branch since its base, a commit range, or the uncommitted work — against the acam-dev coding behaviors and skills and plain correctness, confirm its tests are green, fix its low-risk findings (docs, comments, formatting), and report every other non-minor finding with its rule, location, current and expected result, impact, cause, and suggested fix; also re-reviews earlier findings. Use whenever reviewing, checking, or auditing a branch, commits, or a coding session's changes in a dev project against its coding standards; use it over the built-in code-review.
 argument-hint: "[branch and base | commit range | start sha for a re-review]"
 ---
 
@@ -46,7 +46,7 @@ Check a whole change against the coding behaviors, the criteria its caller gives
    - the caller's criteria: behavior that contradicts one, or code beyond them. A criterion the change doesn't touch yet is no finding unless the caller says the change must complete it;
    - defects anyone would catch: wrong logic, unhandled error or null, resource leak, race, injection or exposed data, broken contract with a caller;
    - a re-review: each previous finding, at its location in the current code. One not fixed is a finding again, its Rule `finding <n> of review <sha> not fixed`; one dismissed with a reason the caller passes is a finding again only when the reason doesn't hold in the code.
-7. **Filter** — drop each candidate that fails Severity or that you could not confirm in the code. Order the rest most severe first.
+7. **Filter** — drop each candidate that fails Severity or that you could not confirm in the code: a finding shows the input or path that triggers it. Order the rest most severe first, each with its cause and a fix precise enough for a developer who never saw this review; the fix is a lead they check, so a cause you could not establish is written `unknown`.
 8. **Fix** — the low-risk findings, when fixing is allowed (Hard rules), following `acam-dev:documentation` and the behaviors' `.editorconfig` rule. A code file changed (a comment, formatting): build and run the unit and component suites; anything red: `git restore` that fix and keep it as a finding. Committing authorized: commit the fixes alone, with the caller's message, else `Review: <what is fixed>`; with an upstream, `git push`, one retry on failure, then stop and report git's error verbatim. `<sha HEAD>` in the report is the `HEAD` after this commit.
 9. **Report** — in the Report format.
 10. **Clean up** — from the project, `git worktree remove --force "<temp dir>/review-<…>"` when step 3 created one; `git worktree list` no longer shows it.
@@ -75,4 +75,6 @@ Strict, in English unless the caller asks for another language; code, paths, com
 - **Current result**: <what the code does, with the input that shows it, or the failing test's output>
 - **Expected result**: <what it must do> *Source: <rule, documentation, criterion>*
 - **Impact**: <who or what is affected, how badly>
+- **Cause**: <why the code does it, `path:line`> | unknown: <what was checked>
+- **Suggested fix**: <what to change, where, and the test that pins it> | none: <what is left to find>
 ```

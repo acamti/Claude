@@ -20,7 +20,8 @@ Usage: python tracker.py [--config <file>] <verb> ...
     show <id>                               # project, type, status, version, parent, URL, description, comments
                                             # (deliver-story's **Delivery** ones left out), children
     state <id>                              # status, parent, last Delivery and review comments, open Findings,
-                                            # own hold, children (On hold: ANSWERED/WAITING)
+                                            # own hold, next work item and its route (known, open), children
+                                            # (On hold: ANSWERED/WAITING)
     status <id> "<status>" [<comment.md>]   # sets the status and its dates, then adds the comment if given
     comment <id> <comment.md>               # adds a comment
   Whole project (backlog)

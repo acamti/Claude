@@ -11,6 +11,8 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 
 **Size** S
 
+**Route** known
+
 ### To do
 - `src/Core/Diff/`: types `FileDiff` (the file header) and `Hunk` (line `@@ -a,b +c,d @@`, lines with their kind added/removed/context).
 - `DiffParser.Parse(string diffOutput)` in the same folder: returns one `FileDiff` per file; keeps each line's original line ending (CRLF or LF).
@@ -32,6 +34,8 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 
 **Size** S
 
+**Route** known
+
 ### To do
 - `src/Core/Diff/PatchBuilder.cs`: `string ForHunk(FileDiff file, Hunk hunk)` returns the file header followed by that hunk alone, its `@@` header unchanged.
 - Line endings kept as they are in the `Hunk`.
@@ -50,6 +54,8 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 **Objective** Stage or unstage a patch through the installed git.
 
 **Size** S
+
+**Route** known
 
 ### To do
 - `src/Infrastructure/Git/GitIndex.cs`: `StageHunkAsync(string patch)` runs `git apply --cached --whitespace=nowarn -` (patch on standard input); `UnstageHunkAsync` adds `--reverse`.
@@ -73,10 +79,13 @@ Story: « Stage or unstage a hunk of changes » (Brindle, .NET 10, projects `Cor
 
 **Size** M
 
+**Route** known
+
 ### To do
 - Diff view (`src/App/Views/`): current hunk selected by keyboard (previous/next hunk) and by click.
 - `Space` key and double-click: stage the hunk (« unstaged » view) or unstage it (« staged » view), then refresh the file lists and the view.
 - Git error: the existing error dialog, then a refresh from the repository.
+- Set aside: refreshing on a file watcher, which fires during git's own writes.
 - Labels and key help in `Resources`, in English and French.
 
 ### Depends on
@@ -96,6 +105,8 @@ Functional test Task: the story has two `Proposed functional tests`; ordered las
 
 **Size** M
 
+**Route** known
+
 ### To do
 - `src/App.FunctionalTests/Describe_HunkStaging.cs`: the app started with Terminal.Gui's test driver, on a temporary git repository each test creates and deletes.
 - One test per proposed scenario:
@@ -108,4 +119,25 @@ Functional test Task: the story has two `Proposed functional tests`; ordered las
 ### Done when
 - [ ] `dotnet test src/App.FunctionalTests` green, on Windows and Linux.
 - [ ] The functional tests' command added to the README.
+```
+
+## A Task whose route is open
+
+From another story of the same project, « Open a large repository without waiting »:
+
+```markdown
+**Objective** Show the status of a repository of 100,000 files in under 2 seconds.
+
+**Size** M
+
+**Route** open: where the time goes is unknown until it is measured
+
+### To do
+- Measure `RepositoryStatus.LoadAsync` (`src/Infrastructure/Git/RepositoryStatus.cs`) on a generated repository of that size, then remove what dominates.
+- To find: whether the time is git's own, its output's parsing, or the view's refresh.
+- `LoadAsync` keeps its signature: the Task « Show the status while it loads » calls it.
+
+### Done when
+- [ ] A benchmark in `src/Infrastructure.Benchmarks/` shows under 2 seconds on 100,000 files.
+- [ ] `dotnet test` green, `LoadAsync`'s existing tests unchanged.
 ```

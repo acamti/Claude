@@ -9,8 +9,11 @@ schedules a dependent item after its prerequisite):
   each finish              -> every Epic ancestor whose children are now all Closed, Rejected, or Tested:
                               finish date, and status Closed
 
-Comment markers (**Delivery**, **Waiting**, **Delivered**, **Findings**) are matched in the project's language
-(shared/language.md).
+Comment markers (**Delivery**, **Waiting**, **Delivered**, **Findings**, **Route**) are matched in the project's
+language (shared/language.md).
+
+Route of a work item, which picks its developer: `known` or `open`, from its last **Route** comment, else its
+description (a standalone Bug with open findings: from their comments), else `open`.
 """
 import datetime
 import re
@@ -24,6 +27,9 @@ from trackers import backend as t
 DELIVERY, WAITING, DELIVERED, FINDINGS = (f"**{term(w)}**" for w in ("Delivery", "Waiting", "Delivered", "Findings"))
 PHASE = re.compile(rf"{re.escape(DELIVERY)} — {re.escape(term('round'))} \d+ · ")
 REVIEW = re.compile(rf"· {re.escape(term('review'))}\s*:")
+ROUTE = re.compile(rf"^\s*\*\*{re.escape(term('Route'))}\*\*[ \t:—-]*({re.escape(term('known'))}|{re.escape(term('open'))})\b",
+                   re.MULTILINE)
+SETTLED = DONE | {"Developed", "In testing"}  # a child in any other status is open work
 
 
 def _today():
@@ -52,6 +58,39 @@ def _hold(texts):
     return "ANSWERED" if holds[-1] < len(texts) - 1 else "WAITING"
 
 
+def _open(items):
+    """Open work in the order it is developed: what an earlier run started, then Tasks (created in dependency
+    order), then Bugs, each by id."""
+    return sorted((i for i in items if i["status"] not in SETTLED),
+                  key=lambda i: (i["status"] not in ("In progress", "On hold"), i["type"] != "Task", i["id"]))
+
+
+def _next(i, children, has_own_work):
+    """The work item to develop next: the first open child, a Bug's own Tasks before it, then a standalone Bug's own
+    work. None when nothing is open."""
+    work = _open(children)
+    if not work:
+        return i if has_own_work else None
+    tasks = _open(t.children(work[0]["id"])) if work[0]["type"] == "Bug" else []
+    return tasks[0] if tasks else work[0]
+
+
+def _route(texts, default="open"):
+    """The last route the texts state."""
+    found = [m for x in texts for m in ROUTE.findall(x)]
+    return default if not found else "known" if found[-1] == term("known") else "open"
+
+
+def _item_route(item_id, findings):
+    """findings: a standalone Bug's open **Findings** comments; one that states no route leaves it open."""
+    sources = findings or [t.item(item_id)["description"] or ""]
+    written = "known" if all(_route([x]) == "known" for x in sources) else "open"
+    texts = [c["text"] for c in t.comments(item_id)]
+    if findings:
+        texts = texts[texts.index(findings[-1]) + 1:]
+    return _route([x for x in texts if ROUTE.match(x)], written)
+
+
 def show(item_id):
     i = t.item(item_id)
     print(f"PROJECT {t.project()['identifier']}")
@@ -78,10 +117,15 @@ def state(item_id):
     print(f"LAST_REVIEW {reviews[-1] if reviews else 'none'}")
     delivered = [n for n, x in enumerate(texts) if x.startswith(DELIVERED)]
     since = texts[delivered[-1] + 1:] if delivered else texts
-    print(f"OPEN_FINDINGS {sum(x.startswith(FINDINGS) for x in since)}")
+    findings = [x for x in since if x.startswith(FINDINGS)]
+    print(f"OPEN_FINDINGS {len(findings)}")
     if i["status"] == "On hold" and _hold(texts):
         print(f"HOLD {_hold(texts)}")
-    for c in t.children(item_id):
+    children = t.children(item_id)
+    own_work = i["type"] == "Bug" and i["status"] not in SETTLED - {"Developed"} and bool(findings or not delivered)
+    if nxt := _next(i, children, own_work):
+        print(f"NEXT #{nxt['id']} ROUTE {_item_route(nxt['id'], findings if nxt['id'] == i['id'] else [])}")
+    for c in children:
         line = f"CHILD #{c['id']} [{c['type']}] {c['status']} {c['subject']}"
         if c["status"] == "On hold":
             line += f" {_hold([x['text'] for x in t.comments(c['id'])]) or 'WAITING'}"

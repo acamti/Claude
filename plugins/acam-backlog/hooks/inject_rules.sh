@@ -3,7 +3,7 @@
 #
 # backlog-rules.md says, in every project with acam-backlog attached, what the current work is and where
 # what it finds is recorded in the tracker. SessionStart context never reaches subagents, so the deliver-story
-# agents (story-developer, story-reviewer, story-tester) get the same text as SubagentStart JSON additionalContext.
+# agents (story-*, in agents/) get the same text as SubagentStart JSON additionalContext.
 # ${CLAUDE_PLUGIN_ROOT} in the rules becomes the plugin's path, read from ENVIRON so a Windows path keeps its
 # backslashes.
 #

@@ -12,7 +12,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^acam-backlog:story-(developer|reviewer|tester)$",
+        "matcher": "^acam-backlog:story-(ux-designer|architect|planner|developer|senior-developer|reviewer|tester)$",
         "hooks": [
           {
             "type": "command",

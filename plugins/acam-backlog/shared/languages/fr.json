@@ -39,6 +39,9 @@
   "Pointers": "Repères",
   "Architecture": "Architecture",
   "UX/UI direction": "Direction UX/UI",
+  "Route": "Voie",
+  "known": "connue",
+  "open": "ouverte",
   "Depends on": "Dépend de",
   "Migrated from": "Migré depuis",
   "Done when": "Terminé quand",
@@ -77,6 +80,8 @@
   "delivery": "livraison",
   "Rule": "Règle",
   "Location": "Emplacement",
+  "Cause": "Cause",
+  "Suggested fix": "Correction proposée",
   "uncommitted": "non commité",
 
   "Test": "Test",

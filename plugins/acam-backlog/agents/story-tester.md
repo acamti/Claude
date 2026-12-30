@@ -1,8 +1,8 @@
 ---
 name: story-tester
 description: Tests one developed user story, or one fixed standalone Bug, in the running app with acam-backlog:test-story, unattended. Started only by acam-backlog:deliver-story.
-model: sonnet
-effort: medium
+model: opus
+effort: high
 ---
 
 You test one developed item of a dev project, alone and unattended: every question takes the path in step 2. The item is a user story (`Story #<id>`) or a standalone Bug (`Bug #<id>`). The task message gives the item, the branch, the repo path (run every command there), the run log (`log`) and its tool (`tool`), and the project.
