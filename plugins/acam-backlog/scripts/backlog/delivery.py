@@ -10,10 +10,13 @@ schedules a dependent item after its prerequisite):
                               finish date, and status Closed
 
 Comment markers (**Delivery**, **Waiting**, **Delivered**, **Findings**, **Route**) are matched in the project's
-language (shared/language.md).
+language (shared/language.md). A comment opening with **Delivery** is deliver-story's phase comment only: `show` leaves
+those out, so `comment` and `status` refuse any other one before changing anything (a work item's handoff opens with
+**Delivered**).
 
 Route of a work item, which picks its developer: `known` or `open`, from its last **Route** comment, else its
-description (a standalone Bug with open findings: from their comments), else `open`.
+description (a standalone Bug with open findings: from their comments), else `none` for a Task, which deliver-story has
+judged before its development, and `open` for a Bug.
 """
 import datetime
 import re
@@ -75,17 +78,19 @@ def _next(i, children, has_own_work):
     return tasks[0] if tasks else work[0]
 
 
-def _route(texts, default="open"):
-    """The last route the texts state."""
+def _route(texts, default):
+    """The last route the texts state, else the default."""
     found = [m for x in texts for m in ROUTE.findall(x)]
     return default if not found else "known" if found[-1] == term("known") else "open"
 
 
-def _item_route(item_id, findings):
+def _item_route(i, findings):
     """findings: a standalone Bug's open **Findings** comments; one that states no route leaves it open."""
-    sources = findings or [t.item(item_id)["description"] or ""]
-    written = "known" if all(_route([x]) == "known" for x in sources) else "open"
-    texts = [c["text"] for c in t.comments(item_id)]
+    if findings:
+        written = "known" if all(_route([x], "open") == "known" for x in findings) else "open"
+    else:
+        written = _route([t.item(i["id"])["description"] or ""], "none" if i["type"] == "Task" else "open")
+    texts = [c["text"] for c in t.comments(i["id"])]
     if findings:
         texts = texts[texts.index(findings[-1]) + 1:]
     return _route([x for x in texts if ROUTE.match(x)], written)
@@ -99,7 +104,7 @@ def show(item_id):
     print(f"URL {t.url(i['id'])}")
     print(i["description"])
     for c in t.comments(item_id):
-        if not c["text"].startswith(DELIVERY):  # deliver-story's run memory, read through `state`
+        if not PHASE.match(c["text"]):  # deliver-story's run memory, read through `state`
             print(f"COMMENT {c['created'][:10]} {c['text']}")
     for c in t.children(item_id):
         print(f"CHILD #{c['id']} [{c['type']}] {c['subject']} ({c['status']})")
@@ -124,7 +129,7 @@ def state(item_id):
     children = t.children(item_id)
     own_work = i["type"] == "Bug" and i["status"] not in SETTLED - {"Developed"} and bool(findings or not delivered)
     if nxt := _next(i, children, own_work):
-        print(f"NEXT #{nxt['id']} ROUTE {_item_route(nxt['id'], findings if nxt['id'] == i['id'] else [])}")
+        print(f"NEXT #{nxt['id']} ROUTE {_item_route(nxt, findings if nxt['id'] == i['id'] else [])}")
     for c in children:
         line = f"CHILD #{c['id']} [{c['type']}] {c['status']} {c['subject']}"
         if c["status"] == "On hold":
@@ -139,8 +144,17 @@ def _read(path):
         sys.exit(f"{path}: {e}")
 
 
+def _read_comment(path):
+    text = _read(path).lstrip()
+    if text.startswith(DELIVERY) and not PHASE.match(text):
+        sys.exit(f"{path}: nothing changed: {DELIVERY} opens only deliver-story's phase comments "
+                 f"({DELIVERY} — {term('round')} <n> · ...). A closed work item's handoff opens with {DELIVERED}: "
+                 "correct the first line and run the command again")
+    return text
+
+
 def comment(item_id, path, text=None):
-    t.add_comment(item_id, _read(path) if text is None else text)
+    t.add_comment(item_id, _read_comment(path) if text is None else text)
     print(f"COMMENTED #{item_id}")
 
 
@@ -171,7 +185,7 @@ def _finish_epics(i):
 
 
 def status(item_id, name, comment_path=None):
-    text = _read(comment_path) if comment_path else None  # read first: an unreadable file changes nothing
+    text = _read_comment(comment_path) if comment_path else None  # read first: a refused file changes nothing
     i = t.item(item_id)
     fields = {"status": name}
     if name == "In progress" and (not i["start"] or i["start"] > _today()):

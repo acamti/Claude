@@ -45,8 +45,17 @@ Sources for the expected outcome: a story's acceptance criterion, a spec or doc,
 - [ ] `Expected result` is concrete, cites its source, and clearly diverges from `Actual result`.
 - [ ] `Impact` names who is affected, how badly, and the workaround if any (design debt: what slows or breaks, and the risk if it is left).
 - [ ] One divergence, with no proposed fix.
-- [ ] `Route` is `known` only when the evidence shows the cause at its `path:line` and a single obvious correction; otherwise it is `open`.
+- [ ] `Route` follows Route.
 - [ ] No open question remains, and every statement comes from evidence, a source, or the user.
+
+## Route
+
+`Route` picks the developer who fixes the Bug (`acam-backlog:deliver-story`):
+
+- **known**: the evidence shows the cause at its `path:line` and a single obvious correction, or the Bug is **plain**. Plain means all of these: it reproduces every time; it lies in what one screen, message, or output shows (a size, a spacing, a color, a text, a label, an order, a missing attribute); its `Expected result` gives the exact target (`44 px high`, the exact text); a wrong fix would be seen at once by running the `Steps`. Its developer finds the cause, and the route opens by itself when two attempts fail.
+- **open**: `<what is left to find>`: everything else, including any Bug on data, timing, concurrency, security, or state kept between two actions, and one a previous fix failed to correct.
+
+Between the two, `open`.
 
 ## Bug template
 
@@ -78,7 +87,7 @@ Description field (CommonMark), headings and labels per `shared/language.md`:
 <logs, screenshots, related story or commit; the cause, `path:line`, when known; reproducibility: always / sometimes (frequency)>
 ```
 
-`Route` picks the developer who fixes the Bug (`acam-backlog:deliver-story`); its word comes first on its line, since `state` reads it. Skip `Additional information` when empty. Subject: a short phrase naming the symptom (`Staging a hunk fails on a CRLF file`; design debt: the friction, `Each new file state edits three switches`).
+`Route`'s word comes first on its line, since `state` reads it. Skip `Additional information` when empty. Subject: a short phrase naming the symptom (`Staging a hunk fails on a CRLF file`; design debt: the friction, `Each new file state edits three switches`).
 
 ## Tracker
 

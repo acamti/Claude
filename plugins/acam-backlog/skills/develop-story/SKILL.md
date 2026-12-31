@@ -69,7 +69,7 @@ Open work:
 
 A work item's `Route` (`acam-backlog:task`) says whether its how is written. A deliver-story agent develops the route its definition gives and hands the other over, except the small `known` work items an agent on route `open` finishes itself (Hand-over); a run the user started develops both.
 
-- **known**: follow the written how. Where the code contradicts it, take the closest way that keeps what the other work items rely on, and give the departure with its reason in `**Delivered**`.
+- **known**: follow the written how, in the description and its `**Route**` comment. A plain Bug or finding (`acam-backlog:bug`, Route) may state no cause: find it first. Where the code contradicts it, take the closest way that keeps what the other work items rely on, and give the departure with its reason in `**Delivered**`.
 - **open**: the objective, the constraints, and what the other work items rely on are settled; find the way.
 
 A `known` work item whose check still fails after two different attempts, or whose cause proves unknown, has an open route. A deliver-story agent on route `known` then:

@@ -1,6 +1,6 @@
 # Plan
 
-Run when the item has no branch yet; Escalate below is SKILL.md's section. A story that already has children skips the worktree and the interview: steps 1, 7, and 9 only. A standalone Bug: steps 1, 2, 6, 7, 8, and 9.
+The steps below run when the item has no branch yet; Missing routes, when `state` prints `NEXT` with `ROUTE none`. Escalate is SKILL.md's section. A story that already has children skips the worktree and the interview: steps 1, 7, and 9 only. A standalone Bug: steps 1, 2, 6, 7, 8, and 9.
 
 1. `git fetch --prune origin`, then find `<base>` with `shared/integration-branch.md` (in the folder holding this file's `skills` folder).
 2. Check `<base>` out in a worktree: `git worktree add --detach "<scratchpad>/plan" <base>`. `<sha>` below is its HEAD.
@@ -16,9 +16,18 @@ Run when the item has no branch yet; Escalate below is SKILL.md's section. A sto
 8. `git worktree remove --force "<scratchpad>/plan"` when it exists.
 9. Return to Next step: the delivery starts in this session.
 
+## Missing routes
+
+Tasks that state no route (written by hand, or by another version of these skills) are judged once, all together, before their development, so each reaches the developer its work needs.
+
+1. Check out the item's branch: the planner reads the code there.
+2. Run `acam-backlog:story-planner` (Planning agent) with this task message on one line: `<Story | Bug> #<id>, worktree <absolute repo path>, project <identifier>, log <log>, tool <absolute path of run_log.py>. Routes only.` It posts a `**Route**` comment on each open Task of the item, and of its open Bugs, that states none.
+3. Run `state <id>` again. `NEXT` still has `ROUTE none`: post `**Route** open: <not judged by the planner>` on that Task, labels per `shared/language.md`.
+4. Return to Next step.
+
 ## Planning agent
 
-1. Start it with the `Agent` tool, no `model`, and this task message on one line: `Story #<id>, worktree <absolute path of the worktree>, project <identifier>, log <log>, tool <absolute path of run_log.py>.`, followed, for the architect and the planner, by the outcome of each earlier review: `UX/UI review: <posted on the story | nothing to report | no interface>.`, and for the planner `Architecture review: <posted on the story | nothing to report>.` A comment of this review already on the story, from an earlier run that stopped: add `Already decided: see its <**UX/UI direction** | **Architecture**> comment; write the docs it names that the worktree lacks.`
+1. Start it with the `Agent` tool, no `model`, and its task message: the one Missing routes gives, or, in the steps above, on one line: `Story #<id>, worktree <absolute path of the worktree>, project <identifier>, log <log>, tool <absolute path of run_log.py>.`, followed, for the architect and the planner, by the outcome of each earlier review: `UX/UI review: <posted on the story | nothing to report | no interface>.`, and for the planner `Architecture review: <posted on the story | nothing to report>.` A comment of this review already on the story, from an earlier run that stopped: add `Already decided: see its <**UX/UI direction** | **Architecture**> comment; write the docs it names that the worktree lacks.`
 2. Read its report:
    - `DONE`: go on with the step, posting the direction or orientation unless it says `nothing to report`. One already on the story is posted again only when it changed.
    - `QUESTIONS`: ask the user (`AskUserQuestion`, as few calls as its 4-question limit allows), each question with the agent's answers and the path of its mockup. Then send the answers to the same agent with `SendMessage` (its agent id), which keeps the code it read in context, and read its new report here. An answer that contradicts the story's text: correct the story first with `acam-backlog:backlog`, the answer being the user's approval, so its criteria, the review, and the test agree with it. The message cannot reach it: start a new agent of the same type, its task message followed by the preliminary report, the questions, and their answers.

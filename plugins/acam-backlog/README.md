@@ -27,8 +27,8 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 |---|---|---|
 | `story-ux-designer` | UX/UI direction of a story | Opus, medium |
 | `story-architect` | Architecture orientation and blockers of a story | Opus, high |
-| `story-planner` | Tasks of a story | Opus, high |
-| `story-developer` | Work items whose route is `known`: the Task writes the whole how | Sonnet, high |
+| `story-planner` | Tasks of a story; the route of existing Tasks that state none | Opus, high |
+| `story-developer` | Work items whose route is `known`: the Task writes the whole how, or the Bug is plain (a visible defect with an exact target) | Sonnet, high |
 | `story-senior-developer` | Work items whose route is `open`: the how is found while developing; it also finishes the small `known` ones that follow | Opus, medium |
 | `story-reviewer` | Change review | Opus, high |
 | `story-tester` | Manual test | Opus, high |

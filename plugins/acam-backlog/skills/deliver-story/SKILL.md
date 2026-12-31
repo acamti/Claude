@@ -11,7 +11,7 @@ Take one item from untouched to Tested with as little of the user as possible: p
 ## Hard rules
 
 - **Input: the item's id.** Missing, or neither a `User story` nor a `Bug`: ask the user for it before anything else. A Bug under a `User story`: tell the user and deliver that story, which develops the Bug as one of its children.
-- **This session orchestrates; agents do the work**, each on the model and effort its definition sets: `acam-backlog:story-ux-designer`, `acam-backlog:story-architect`, and `acam-backlog:story-planner` in Plan, then a new background agent per phase, `acam-backlog:story-developer` or `acam-backlog:story-senior-developer`, `acam-backlog:story-reviewer`, `acam-backlog:story-tester`. Never plan, develop, review, or test here, so this session stays small; never run two agents at once (they share the checkout).
+- **This session orchestrates; agents do the work**, each on the model and effort its definition sets: `acam-backlog:story-ux-designer`, `acam-backlog:story-architect`, and `acam-backlog:story-planner` in Plan (the planner also in Missing routes), then a new background agent per phase, `acam-backlog:story-developer` or `acam-backlog:story-senior-developer`, `acam-backlog:story-reviewer`, `acam-backlog:story-tester`. Never plan, develop, review, or test here, so this session stays small; never run two agents at once (they share the checkout).
 - **Every decision comes from state** (Next step), never from memory of earlier turns, so a stopped run resumes by running this skill again.
 - **The user is needed only for** a planning question, an escalation (Escalate), a preflight failure, or the interview of an item filed from an agent's `NOTE`. Everything else is decided here or by the agents. Once the first developer has started, every question to them is preceded by a notification (Notify) when the project configures one.
 - **Starting this skill approves**: the status moves the agents' skills make, with the dates and Epic closing `status` applies (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`), setting an interrupted In testing item back to Developed, the phase and `**Findings**` comments below, and the notifications (Notify), sent directly through the project's notifier.
@@ -29,9 +29,9 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <id> <scratchpad>/deli
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" status <id> "<status>"
 ```
 
-`OPEN_FINDINGS`: the `**Findings**` comments posted on the item since its developer's last `**Delivered**` comment. `HOLD`: the item's own On hold, `ANSWERED` when a comment follows its `**Waiting**`. `NEXT #<id> ROUTE <known | open>`: the work item to develop next and its route (`acam-backlog:task`, Route), absent when no work item is open.
+`OPEN_FINDINGS`: the `**Findings**` comments posted on the item since its developer's last `**Delivered**` comment. `HOLD`: the item's own On hold, `ANSWERED` when a comment follows its `**Waiting**`. `NEXT #<id> ROUTE <known | open | none>`: the work item to develop next and its route (`acam-backlog:task`, Route), `none` on a Task that states none; the line is absent when no work item is open.
 
-After each agent, comment on the item: `**Delivery** — round <n> · <development | review | test>: <result> (`<sha>`)`, result being `done`, `partial` (`PARTIAL`, the rest handed over), `no findings`, `Bug #<id>`, `Bugs #<id>, …`, `<n> findings`, or `blocked`: <reason>, followed by ` · fixed in review: <n>` when a review's `FIXED` line has any, and ` · filed: #<id>, …` when its `FILED` line lists any. A step's round is `LAST_DELIVERY`'s round (1 when there is none), plus one for a Develop when that comment is a review or a test with any result but `blocked`. These comments are the run's memory, written with the markers and results of `${CLAUDE_PLUGIN_ROOT}/shared/language.md`, which `state` matches.
+After each development, review, and test agent, comment on the item: `**Delivery** — round <n> · <development | review | test>: <result> (`<sha>`)`, result being `done`, `partial` (`PARTIAL`, the rest handed over), `no findings`, `Bug #<id>`, `Bugs #<id>, …`, `<n> findings`, or `blocked`: <reason>, followed by ` · fixed in review: <n>` when a review's `FIXED` line has any, and ` · filed: #<id>, …` when its `FILED` line lists any. A step's round is `LAST_DELIVERY`'s round (1 when there is none), plus one for a Develop when that comment is a review or a test with any result but `blocked`. These comments are the run's memory, written with the markers and results of `${CLAUDE_PLUGIN_ROOT}/shared/language.md`, which `state` matches.
 
 ## Run log
 
@@ -72,6 +72,7 @@ Read the item with `state`, and its branch (a local or `origin` branch whose nam
 | No branch | Plan: read `${CLAUDE_SKILL_DIR}/plan.md` and follow it |
 | Item In testing (a test was interrupted) | `status <id> "Developed"`, then Test |
 | A child On hold and `WAITING` | Escalate |
+| `NEXT` with `ROUTE none` | Missing routes: read `${CLAUDE_SKILL_DIR}/plan.md`, section Missing routes, and follow it |
 | An open child, or `OPEN_FINDINGS` above 0 | Develop |
 | Item in a free status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`), or In progress (a development stopped before its push) | Develop |
 | Item Test failed (its findings were settled outside a development) | `status <id> "Developed"`, then Next step |

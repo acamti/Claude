@@ -61,6 +61,19 @@ Each Task's `Route` says whether its how can be written now; `acam-backlog:deliv
 
 A Task mixing both is split when its known part stands alone. Between the two, `open`. Either way, what another Task relies on (a signature, a format, a file) is stated as settled.
 
+### Routing existing Tasks
+
+For `acam-backlog:deliver-story`, on the open Tasks of an item and of its open Bugs that state no route in their description or a `**Route**` comment. The Tasks stay as they are; a comment on each adds what is missing.
+
+1. `show` the item, then each open Task; read its `**Architecture**` and `**UX/UI direction**` comments and the code the Tasks touch.
+2. Judge each Task's route as above. One whose decisions can all be taken from the code is `known`, however little of its how it writes: the comment takes them.
+3. Post on each Task, with `comment <task id> <scratchpad>/<name>.md` (Tracker), labels per `shared/language.md`, the route's word first since `state` reads it:
+
+```markdown
+**Route** <known | open: <what is left to find or makes it delicate>>
+- <on a `known` one: each part of the how the Task leaves out, as Route asks: files, signatures, error paths, tests>
+```
+
 ## Good-enough check
 
 The set:
