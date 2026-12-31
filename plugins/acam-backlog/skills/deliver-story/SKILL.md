@@ -62,7 +62,7 @@ Once per run, before any change. A failure: tell the user and stop.
 
 ## Next step
 
-Read the item with `state`, and its branch (a local or `origin` branch whose name clearly marks the item's id: `feature/48-…`, `bugfix/90-…`, `story-48`). Open child: any status but Developed, In testing, Tested, Closed, Rejected. Take the first row that matches:
+Read the item with `state`, and its branch (a local or `origin` branch whose name clearly marks the item's id: `feature/48-…`, `bugfix/90-…`, `story-48`). A branch whose every commit `<base>` (`${CLAUDE_PLUGIN_ROOT}/shared/integration-branch.md`) already holds, as a reopened story's, is first brought up to it: check it out, `git merge --ff-only <base>`, and push it when the git rule allows. Open child: any status but Developed, In testing, Tested, Closed, Rejected. Take the first row that matches:
 
 | State | Step |
 |---|---|
@@ -82,6 +82,19 @@ Read the item with `state`, and its branch (a local or `origin` branch whose nam
 | Anything else | Escalate |
 
 After each step, return here.
+
+### Shared branch
+
+`acam-backlog:fix-bugs` delivers its standalone Bugs one after the other on one branch, a Bug branch or the integration branch, and names it. For such a Bug, everything in this skill holds except:
+
+- **Branch**: `<branch>` is that branch, whatever its name, so the row "No branch" never matches and it is never fast-forwarded here. fix-bugs ran Preflight and checked the Bug.
+- **Base**: the change of one Bug starts at the parent of its first commit. Add `Base: <sha>.` to the Review and Test task messages, `<sha>` being the output of:
+  ```bash
+  git rev-parse "$(git log --reverse --format=%H --fixed-strings --grep="(#<id>)" <branch> | head -1)^"
+  ```
+  An error (no commit names the Bug): Escalate.
+- **Escalate**: follow fix-bugs, section Blocked Bug, instead.
+- **Finish**: no notification and no `/clear`; return to fix-bugs with what Finish reports.
 
 ### Develop, Review, Test
 

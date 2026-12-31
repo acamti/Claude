@@ -17,12 +17,12 @@ Review a branch's whole change for one item and file every finding left together
 
 ## Procedure
 
-1. **Inputs** — resolve them (Hard rules). Run `git fetch --prune origin`; the ref is the local `<branch>` when it exists, else `origin/<branch>`. Find `<base>` with `${CLAUDE_PLUGIN_ROOT}/shared/integration-branch.md`.
+1. **Inputs** — resolve them (Hard rules). Run `git fetch --prune origin`; the ref is the local `<branch>` when it exists, else `origin/<branch>`. `<base>` is the `Base` sha the task message gives (a branch shared by several Bugs, or the integration branch itself); without one, find it with `${CLAUDE_PLUGIN_ROOT}/shared/integration-branch.md`.
 2. **Item** — run `python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>` (a command stopping on `.claude/backlog.json`, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`): project identifier, type, status, parent, description, comments, children. Collect:
    - the criteria: a story's `Expected functionality`, `Acceptance criteria`, and Tasks with their `To do`; a standalone Bug's `Expected result` reached from its `Starting point` and `Steps`, and its findings; on both, the work the `**Delivered**` comments list under `Added`, which belongs to the item;
    - the item's last `**Green suite**` comment: the developer's test result at its sha;
    - on a re-review: the previous review's sha (the given one, or the review Bug's `<sha HEAD>` from its Source line) and its findings (its Bug, or its `**Findings**` comment), and on a standalone Bug the findings its `**Delivered**` comments answer `dismissed`, with their reasons.
-3. **Review** — run a change review of `<branch>` against `<base>` (a re-review: since the previous review's sha) by the coding practice in context, giving it what step 2 collected:
+3. **Review** — run a change review of `<branch>` against `<base>` (a re-review: since the previous review's sha) by the coding practice in context, giving it what step 2 collected. With a given `Base`, the change is the commits since it whose message names the item (`(#<id>)`); the others belong to other items:
    - the criteria the change answers to: behavior contradicting a story's criterion or a standalone Bug's `Expected result`, code beyond the item and its Tasks and Bugs, and a Task's written how or design direction not followed with no reason in its `**Delivered**` comment are findings; on a story, a criterion the change leaves untouched is left to the other Task that may cover it;
    - on a re-review, the previous findings and the reasons of the dismissed ones: one not fixed, or dismissed for a reason that doesn't hold in the code, is a finding again;
    - the `**Green suite**` as the test result vouched for at its sha; a failed build, or a red, flaky (both fails and passes on the same commit), or skipped test at the reviewed HEAD, whatever code it covers, is a finding;

@@ -9,9 +9,9 @@ import re
 import sys
 from pathlib import Path
 
-from concepts import CONCEPTS, free
+from concepts import CONCEPTS, DONE, free
 from trackers import backend as t
-from backlog.create import parent_lock
+from backlog.create import parent_lock, reopen
 
 SNAPSHOTS = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "state") / "claude-backlog" / "snapshots"
 TYPE_ORDER = {"Epic": 0, "User story": 1, "Bug": 2, "Task": 3}
@@ -153,6 +153,8 @@ def update(spec, confirmed):
         i = t.update(c["id"], **fields)
         snapshot[i["id"]] = i["updated"]
         print(f"UPDATED #{i['id']} {i['subject']} {t.url(i['id'])}")
+        if c.get("parent") and i["type"] == "Bug" and i["status"] not in DONE:
+            snapshot.update({r["id"]: r["updated"] for r in reopen(c["parent"])})
     if "project_description" in spec:
         snapshot["project"] = t.set_description(spec["project_description"])
         print(f"UPDATED project description {p['url']}")

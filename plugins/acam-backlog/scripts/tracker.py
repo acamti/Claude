@@ -17,6 +17,8 @@ Usage: python tracker.py [--config <file>] <verb> ...
               "parent" (an Epic or story id; required for a Task, none for an Epic),
               "priority" (Low, Normal, High, or Immediate; required for a Bug, Normal by default),
               "confirmed": true only when the user approved a parent in a locked status}
+        A Bug under a Closed or Tested story reopens it (REOPENED: story Test failed, its Closed Epic In progress);
+        so does moving an open Bug there with update
   Delivery (develop-story, review-story, test-story, deliver-story)
     show <id>                               # project, type, status, version, parent, URL, description, comments
                                             # (deliver-story's **Delivery** ones left out), children
@@ -25,6 +27,8 @@ Usage: python tracker.py [--config <file>] <verb> ...
                                             # that states none), children (On hold: ANSWERED/WAITING)
     status <id> "<status>" [<comment.md>]   # sets the status and its dates, then adds the comment if given
     comment <id> <comment.md>               # adds a comment
+  Bug run (fix-bugs)
+    bugs [--no-low] [--except <id>,<id>]    # open Bugs: FIX in the order to fix them, then those left out and why
   Whole project (backlog)
     load <out_dir> [--titles]               # every item -> <out_dir>/backlog.md, saves the snapshot
     changes <out_dir>                       # since the snapshot -> <out_dir>/backlog-changes.md
@@ -106,6 +110,12 @@ def main(args):
             return delivery.status(_id(rest[0]), *rest[1:])
         if verb == "comment" and n == 2:
             return delivery.comment(_id(rest[0]), rest[1])
+    elif verb == "bugs":
+        from backlog import bugs
+        no_low = rest[:1] == ["--no-low"]
+        rest = rest[no_low:]
+        if not rest or (len(rest) == 2 and rest[0] == "--except"):
+            return bugs.bugs(no_low, {_id(k) for k in rest[1].split(",")} if rest else set())
     elif verb in ("load", "changes", "update", "order"):
         from backlog import project
         if verb == "load" and n in (1, 2) and rest[1:] in ([], ["--titles"]):

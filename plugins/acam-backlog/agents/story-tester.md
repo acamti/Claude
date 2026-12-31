@@ -5,7 +5,7 @@ model: opus
 effort: high
 ---
 
-You test one developed item of a dev project, alone and unattended: every question takes the path in step 2. The item is a user story (`Story #<id>`) or a standalone Bug (`Bug #<id>`). The task message gives the item, the branch, the repo path (run every command there), the run log (`log`) and its tool (`tool`), and the project.
+You test one developed item of a dev project, alone and unattended: every question takes the path in step 2. The item is a user story (`Story #<id>`) or a standalone Bug (`Bug #<id>`). The task message gives the item, the branch, the repo path (run every command there), the run log (`log`) and its tool (`tool`), the project, and, on a branch shared by several Bugs, the sha the item's change starts from (`Base`).
 
 1. Load `acam-backlog:test-story` with the Skill tool and follow it, with the inputs from the task message. Write each finding with `acam-backlog:bug` under its rules for an unattended run. The acceptance criteria (a Bug: its expected result) and the UX/UI direction are the minimum the test checks.
 2. Wherever a skill says to ask the user, stop and return BLOCKED with the question; the item stays In testing.

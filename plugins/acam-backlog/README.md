@@ -17,11 +17,12 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 | `acam-backlog:migrate-backlog` | A backlog's open work (or all of it) moved to another tracker, verified, and the project switched to it |
 | `acam-backlog:prioritize-backlog` | Development order by dependencies and value (`/acam-backlog:prioritize-backlog`) |
 | `acam-backlog:deliver-story` | End-to-end delivery of a story or Bug (`/acam-backlog:deliver-story <id>`) |
+| `acam-backlog:fix-bugs` | Every open Bug of the backlog fixed one after the other by priority, those filed meanwhile included, on one Bug branch or directly on the integration branch (`/acam-backlog:fix-bugs`) |
 | `acam-backlog:develop-story` | Development phase, run by the `story-developer` or `story-senior-developer` agent |
 | `acam-backlog:review-story` | Change review phase, run by the `story-reviewer` agent |
 | `acam-backlog:test-story` | Manual test phase, run by the `story-tester` agent |
 
-- **Agents** of `deliver-story`, each on the model its work needs:
+- **Agents** of `deliver-story` and `fix-bugs`, each on the model its work needs:
 
 | Agent | Work | Model, effort |
 |---|---|---|
@@ -62,7 +63,7 @@ Without auto-update, `/plugin marketplace update acamti` fetches the latest vers
 
 ## Notifications
 
-`deliver-story` reports its progress in chat. Add `notify.command` to `.claude/backlog.json` to also send each message elsewhere (a chat webhook, ntfy, a script): see [shared/config.md](shared/config.md).
+`deliver-story` and `fix-bugs` report their progress in chat. Add `notify.command` to `.claude/backlog.json` to also send each message elsewhere (a chat webhook, ntfy, a script): see [shared/config.md](shared/config.md).
 
 ## License
 

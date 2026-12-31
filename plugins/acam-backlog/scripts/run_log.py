@@ -1,4 +1,4 @@
-"""Run log of a deliver-story run: one Markdown file per run, appended by the orchestrator and its agents.
+"""Run log of a deliver-story or fix-bugs run: one Markdown file per run, appended by the orchestrator and its agents.
 
 Usage:
   python run_log.py new <project> <story_id>        # creates the run's file, prints its path
@@ -7,7 +7,7 @@ Usage:
   python run_log.py list <project> <story_id>       # the story's run files, oldest first
 
 Files live under %LOCALAPPDATA%\\claude-backlog\\deliver-story\\<project>\\story-<id>\\ (~/.local/state/... elsewhere),
-outside every repo.
+outside every repo. A fix-bugs run takes `fix-bugs` as its <story_id>, and its folder is <project>\\fix-bugs\\.
 """
 import sys
 
@@ -21,15 +21,16 @@ from pathlib import Path
 
 
 def story_dir(project, story_id):
+    name = story_id.lstrip("#")
     root = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "state")
-    return Path(root) / "claude-backlog" / "deliver-story" / project / f"story-{story_id.lstrip('#')}"
+    return Path(root) / "claude-backlog" / "deliver-story" / project / (f"story-{name}" if name.isdigit() else name)
 
 
 def new(project, story_id):
     folder = story_dir(project, story_id)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{datetime.now():%Y%m%d-%H%M%S}.md"
-    path.write_text(f"# deliver-story · {project} · story #{story_id.lstrip('#')} · {datetime.now():%Y-%m-%d %H:%M}\n\n",
+    path.write_text(f"# deliver-story · {project} · {folder.name} · {datetime.now():%Y-%m-%d %H:%M}\n\n",
                     encoding="utf-8")
     print(path)
 

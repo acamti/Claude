@@ -31,6 +31,21 @@ def parent_lock(parent_id, child_type):
     return status if locked else None
 
 
+def reopen(story_id):
+    """Reopens a finished story that gets a Bug, so its delivery fixes it: a Closed or Tested User story goes to Test
+    failed, and its Closed Epics to In progress. Returns the items changed."""
+    story = t.item(story_id)
+    if story["type"] != "User story" or story["status"] not in ("Closed", "Tested"):
+        return []
+    changed, i, status = [], story, "Test failed"
+    while i:
+        if i["status"] in ("Closed", "Tested"):
+            changed.append(t.update(i["id"], status=status))
+            print(f"REOPENED #{i['id']} {i['subject']}: {i['status']} -> {status}")
+        i, status = t.item(i["parent"]) if i["parent"] else None, "In progress"
+    return changed
+
+
 def create(kind, specs):
     """Creates every spec once all pass their checks; a refusal creates none."""
     type_name = KINDS[kind]
@@ -57,3 +72,5 @@ def create(kind, specs):
         print(f"{kind.upper()} #{i['id']} {i['subject']} {t.url(i['id'])}")
         if s.get("priority") and s["priority"] != i["priority"]:  # after the line above: the item exists if this fails
             t.update(i["id"], priority=s["priority"])
+        if kind == "bug" and s.get("parent"):
+            reopen(s["parent"])

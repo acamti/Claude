@@ -10,7 +10,7 @@ Hold a project's whole backlog in context so changes are made with the full pict
 ## Hard rules
 
 - **Locked items need the user's explicit approval before any change**, priority included. Locked statuses: In progress, Developed, In testing, Tested, Test failed, Closed, On hold, Rejected; moving any item into one of them is locked too. Every other status is free. Reading them is always fine.
-- **The same applies to adding a child**: a story or Bug under a parent in a locked status; a Task under a Closed or Rejected parent. `acam-backlog:user-story`, `acam-backlog:bug`, and `acam-backlog:task` enforce it in their `create`.
+- **The same applies to adding a child**: a story or Bug under a parent in a locked status; a Task under a Closed or Rejected parent. `acam-backlog:user-story`, `acam-backlog:bug`, and `acam-backlog:task` enforce it in their `create`. A Bug added or moved under a Closed or Tested story reopens it (`REOPENED`: the story to Test failed, its Closed Epic to In progress), so the impact plan gets a row for each.
 - `update` refuses locked items unless their ids follow `--confirmed`; list only ids the user approved by name in this conversation.
 - **Nothing changes in the tracker before the user approves the impact plan.** Their approval of a plan row marked LOCKED is the confirmation for that id.
 - An edited description keeps its type's template and rules, read from the matching skill (`acam-backlog:epic`, `acam-backlog:user-story`, `acam-backlog:bug`, `acam-backlog:task`): the project's language (`${CLAUDE_PLUGIN_ROOT}/shared/language.md`), sections in order, never how to build it. New items are written with those skills.
