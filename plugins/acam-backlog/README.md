@@ -63,7 +63,7 @@ Without auto-update, `/plugin marketplace update acamti` fetches the latest vers
 
 ## Upgrading from 1.x
 
-- The backlog has no versions any more: remove the scope rule naming the `MVP` and `Later` versions from the project's root CLAUDE.md. Versions already in the tracker stay there, unread.
+- The backlog has no versions any more: the scope rule naming the `MVP` and `Later` versions leaves the project's root CLAUDE.md the next time `acam-backlog:backlog` loads the backlog. Versions already in the tracker stay there, unread.
 - `prioritize-backlog` is gone: new items are placed when they are created, and `acam-backlog:backlog` moves the ones you ask for.
 
 ## Notifications

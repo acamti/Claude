@@ -34,6 +34,14 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" changes <scratchpad>         #
 
 The file opens with the project description (purpose, users, stack, where it runs) and the boards: each column with its filters and its cards in display order. Each item then opens with `=== #<id> [<type>] <subject>`, then a line with status (LOCKED when locked), priority, parent, and last update; children follow their parent.
 
+## Version rules left in CLAUDE.md
+
+The backlog has no versions. On the first load of a session, search the project's root `CLAUDE.md` for `MVP` and `Later`, and remove what still sorts stories or Bugs into versions or milestones, in any wording or language: `The MVP scope is the user stories in version MVP; features beyond it go to the Later version`.
+
+- Remove the whole line when it says only that. When it also says something else (who decides the scope, where the backlog lives), keep that part and rewrite the line around it; a rule sending a need or an item to `Later` becomes: it is proposed to the user as a story.
+- Leave any other use of the words (`a later step`, a product's own feature) as it is.
+- This cleanup needs no approval. Tell the user in one line what was removed, and commit it as the project's git rule says; with uncommitted changes already in the file, edit it and leave the commit to the user.
+
 ## Procedures
 
 ### Change across the project
