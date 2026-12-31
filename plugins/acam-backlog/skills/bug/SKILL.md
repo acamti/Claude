@@ -34,8 +34,8 @@ Sources for the expected outcome: a story's acceptance criterion, a spec or doc,
 1. **Gather** evidence: reproduce it yourself when you can (run the steps, read the code, run a test; for design debt, locate every place the steps touch), and collect exact messages, logs, versions, commits. Find the related story or Epic (`context`, Tracker).
 2. **Interview** the user about what the evidence leaves open, typically: the expected outcome and its source, the impact, how often it happens, the version and Epic to attach it to.
 3. **Follow up** on every answer that is vague or contradicts the evidence, and on every Good-enough item still failing. Repeat until all pass.
-4. **Create** it with the Bug template (Tracker), and give the user its subject and URL.
-5. **Place** a standalone Bug in the backlog ranking and set its priority, by the backlog ranking rules: read `${CLAUDE_PLUGIN_ROOT}/skills/prioritize-backlog/ranking.md` and follow its "Place a new item". A Bug under a story follows its story there.
+4. **Create** it with the Bug template and its priority (Priority, Tracker), and give the user its subject, priority, and URL.
+5. **Place** a standalone Bug in the backlog ranking, by the backlog ranking rules: read `${CLAUDE_PLUGIN_ROOT}/skills/prioritize-backlog/ranking.md` and follow its "Place a new item". A Bug under a story follows its story there.
 
 ## Good-enough check
 
@@ -44,9 +44,26 @@ Sources for the expected outcome: a story's acceptance criterion, a spec or doc,
 - [ ] `Actual result` is factual: what is observed, messages quoted verbatim (design debt: each cost at its `path:line`).
 - [ ] `Expected result` is concrete, cites its source, and clearly diverges from `Actual result`.
 - [ ] `Impact` names who is affected, how badly, and the workaround if any (design debt: what slows or breaks, and the risk if it is left).
+- [ ] The priority follows Priority, and `Impact` states the severity and likelihood behind it.
 - [ ] One divergence, with no proposed fix.
 - [ ] `Route` follows Route.
 - [ ] No open question remains, and every statement comes from evidence, a source, or the user.
+
+## Priority
+
+Every Bug gets its priority when it is created, from the harm it does and how likely someone using the app normally is to meet it. Its version, its parent, and the effort of its fix play no part.
+
+| Priority | Bug |
+| --- | --- |
+| Immediate | Data loss or corruption, a security hole, or an unusable app, met in normal use |
+| High | A capability broken with no workaround, or one of Immediate's harms under rare conditions |
+| Normal | A nuisance with an acceptable workaround, or a capability broken only under rare conditions |
+| Low | Cosmetic, or an edge case unlikely to be met and with no serious harm |
+
+- Design debt: Normal when it slows or endangers a change already planned, Low otherwise.
+- A red or flaky test: the priority of the defect it shows, High while that is unknown.
+- A Bug holding several findings (a code review's): the priority of its gravest one.
+- Under a story, the priority orders the fixes; a Low Bug is still fixed before the story is Tested.
 
 ## Route
 
@@ -81,7 +98,7 @@ Description field (CommonMark), headings and labels per `shared/language.md`:
 *Source: <story #… criterion, documentation, convention, architecture rule, ADR, design principle, the user's decision>*
 
 ### Impact
-<who is affected, severity, frequency; workaround if any>
+<who is affected, severity, likelihood; workaround if any>
 
 ### Additional information
 <logs, screenshots, related story or commit; the cause, `path:line`, when known; reproducibility: always / sometimes (frequency)>
@@ -98,10 +115,10 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context                       
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create bug <scratchpad>/bug.json   # creates the Bug
 ```
 
-`bug.json`; `version` and `parent` (the Epic, or the story being delivered) only when the user or the calling skill chose them; `confirmed`: `true` when the user approved a locked Epic, and on a Bug that `acam-backlog:develop-story`, `acam-backlog:review-story`, or `acam-backlog:test-story` files under the story being delivered:
+`bug.json`; `priority` is required: `Low`, `Normal`, `High`, or `Immediate`, in English whatever the project's language; `version` and `parent` (the Epic, or the story being delivered) only when the user or the calling skill chose them; `confirmed`: `true` when the user approved a locked Epic, and on a Bug that `acam-backlog:develop-story`, `acam-backlog:review-story`, or `acam-backlog:test-story` files under the story being delivered:
 
 ```json
-{"subject": "...", "description": "...", "version": "MVP", "parent": 12}
+{"subject": "...", "description": "...", "priority": "Normal", "version": "MVP", "parent": 12}
 ```
 
 Running `create` twice duplicates the Bug.

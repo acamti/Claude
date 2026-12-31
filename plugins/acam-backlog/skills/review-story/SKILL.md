@@ -36,7 +36,7 @@ Review a branch's whole change for one item and file every finding left together
 Strict. All text in the project's language, labels and markers per `shared/language.md`; code, paths, commands, and quoted messages verbatim. On a story, `review-bug.json`, with the story id from step 2:
 
 ```json
-{"parent": <story id>, "confirmed": true, "subject": "Code review of branch <branch>: <n> findings", "description": "..."}
+{"parent": <story id>, "confirmed": true, "priority": "<the gravest finding's, by acam-backlog:bug, Priority>", "subject": "Code review of branch <branch>: <n> findings", "description": "..."}
 ```
 
 Its description, and on a standalone Bug the whole of `findings.md`, in CommonMark. It opens with one of the two first lines below: `**Source**` on a story, `**Findings**` on a standalone Bug:

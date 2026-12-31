@@ -1,7 +1,7 @@
 """New items (epic, user-story, bug, task skills): the project's context, and creation guarded by the parent's status."""
 import sys
 
-from concepts import TASK_PARENT_LOCKED, free
+from concepts import CONCEPTS, TASK_PARENT_LOCKED, free
 from trackers import backend as t
 
 KINDS = {"epic": "Epic", "story": "User story", "bug": "Bug", "task": "Task"}
@@ -35,11 +35,14 @@ def create(kind, specs):
     """Creates every spec once all pass their checks; a refusal creates none."""
     type_name = KINDS[kind]
     specs = specs if isinstance(specs, list) else [specs]
+    required = ("subject", "description") + {"task": ("parent",), "bug": ("priority",)}.get(kind, ())
     errors = []
     for n, s in enumerate(specs, 1):
-        missing = [k for k in ("subject", "description") + (("parent",) if kind == "task" else ()) if not s.get(k)]
+        missing = [k for k in required if not s.get(k)]
         if missing:
             errors.append(f"spec {n}: {', '.join(missing)} missing")
+        elif s.get("priority") and s["priority"] not in CONCEPTS["priorities"]:
+            errors.append(f"spec {n}: priority '{s['priority']}' unknown, use one of {', '.join(CONCEPTS['priorities'])}")
         elif kind == "epic" and s.get("parent"):
             errors.append(f"spec {n}: an Epic has no parent")
         elif s.get("parent") and not s.get("confirmed") and (locked := parent_lock(s["parent"], type_name)):
@@ -52,3 +55,5 @@ def create(kind, specs):
             version = next(iter(t.item(s["parent"])["versions"]), None)  # a Task takes its parent's version
         i = t.create(type_name, s["subject"], s["description"], version, s.get("parent"))
         print(f"{kind.upper()} #{i['id']} {i['subject']} {t.url(i['id'])}")
+        if s.get("priority") and s["priority"] != i["priority"]:  # after the line above: the item exists if this fails
+            t.update(i["id"], priority=s["priority"])

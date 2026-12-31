@@ -134,10 +134,12 @@ def rank(plan):
         sys.exit("NOTHING APPLIED\n" + "\n".join(errors))
     _current_order(items)  # stops before any write when the ranking board is missing
     _apply(plan, items, deps)
-    # Free Bugs under a ranked story sit right after it.
+    # Free Bugs under a ranked story sit right after it, highest priority first.
+    level = {p: n for n, p in enumerate(PRIORITIES)}
     sequence = []
     for k in order:
-        sequence += [k] + sorted(c["id"] for c in items.values() if c["parent"] == k and c["type"] == "Bug" and free(c["status"]))
+        bugs = [c for c in items.values() if c["parent"] == k and c["type"] == "Bug" and free(c["status"])]
+        sequence += [k] + [c["id"] for c in sorted(bugs, key=lambda c: (-level.get(c["priority"], -1), c["id"]))]
     if not t.rank(sequence):
         print("NO BOARD: the order lives in the priorities and in chat")
     for n, k in enumerate(order, 1):

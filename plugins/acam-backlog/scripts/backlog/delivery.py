@@ -23,7 +23,7 @@ import re
 import sys
 from pathlib import Path
 
-from concepts import DONE
+from concepts import CONCEPTS, DONE
 from config import term
 from trackers import backend as t
 
@@ -63,9 +63,11 @@ def _hold(texts):
 
 def _open(items):
     """Open work in the order it is developed: what an earlier run started, then Tasks (created in dependency
-    order), then Bugs, each by id."""
+    order) by id, then Bugs by priority, highest first, then id."""
+    level = {p: n for n, p in enumerate(CONCEPTS["priorities"])}
     return sorted((i for i in items if i["status"] not in SETTLED),
-                  key=lambda i: (i["status"] not in ("In progress", "On hold"), i["type"] != "Task", i["id"]))
+                  key=lambda i: (i["status"] not in ("In progress", "On hold"), i["type"] != "Task",
+                                 -level.get(i["priority"], -1) if i["type"] == "Bug" else 0, i["id"]))
 
 
 def _next(i, children, has_own_work):

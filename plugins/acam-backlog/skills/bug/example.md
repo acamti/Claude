@@ -4,7 +4,7 @@ In English; a project in another language writes the headings and labels as `sha
 
 ## From a functional test
 
-Subject: `Staging a hunk fails on a CRLF file`
+Subject: `Staging a hunk fails on a CRLF file` · priority `Normal`: a capability broken, with a workaround
 
 ```markdown
 **Source** functional test — Brindle v0.1.0 (commit `a1b2c3d`); Windows 11, Windows Terminal, git 2.56.0
@@ -35,7 +35,7 @@ Reproducibility: always. The repository's LF files stage correctly.
 
 ## From a code review
 
-Subject: `A file path containing a space is cut in the file list`
+Subject: `A file path containing a space is cut in the file list` · priority `High`: actions fail on common file names, with no workaround
 
 ```markdown
 **Source** code review — branch `feature/status-list`, before: `main` (`9f8e7d6`)
@@ -60,7 +60,7 @@ Every file whose name contains a space shows under a wrong name, and the actions
 
 ## Design debt
 
-Subject: `Each new file state edits three switches`
+Subject: `Each new file state edits three switches` · priority `Normal`: it slows stories already planned
 
 ```markdown
 **Source** design debt — `main` (`c3d4e5f`)

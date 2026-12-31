@@ -15,6 +15,7 @@ Usage: python tracker.py [--config <file>] <verb> ...
     create <epic|story|bug|task> <spec.json>
         spec: one object or a list: {"subject", "description", "version" (optional; a Task takes its parent's),
               "parent" (an Epic or story id; required for a Task, none for an Epic),
+              "priority" (Low, Normal, High, or Immediate; required for a Bug, Normal by default),
               "confirmed": true only when the user approved a parent in a locked status}
   Delivery (develop-story, review-story, test-story, deliver-story)
     show <id>                               # project, type, status, version, parent, URL, description, comments

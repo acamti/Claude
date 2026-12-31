@@ -21,7 +21,7 @@ Rank every item in a project's backlog so the highest-ranked item is always the 
    ```
    Read all of `<scratchpad>/backlog-ranking.md`: project description and versions, then each item to rank with its Epic, `DEPENDS ON`/`BLOCKS` relations, `CHILD BUG`s, and full text, then `## Current order` (the board column, or the priority order without a board), then the stories already in progress or done.
 2. **Dependencies** of every item (ranking.md, Dependencies).
-3. **Rank.** Repeatedly take, among the items whose prerequisites are all ranked, the one with the most value (ranking.md, Value), then give each its priority (ranking.md, Priority).
+3. **Rank.** Give each item its priority (ranking.md, Priority), then repeatedly take, among the items whose prerequisites are all ranked, the one with the most value (ranking.md, Value).
 4. **Show the plan** in chat and wait for approval:
 
    | Rank | # | Type | Title | Priority | Depends on | Why here |

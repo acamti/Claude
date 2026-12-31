@@ -1,6 +1,6 @@
 # Backlog ranking
 
-The rules that order a project's backlog, first = develop next, on the ranking board of `.claude/backlog.json` when the project has one, and set each item's Priority field to match. Items to rank are the User stories in a free status and the standalone Bugs; a Bug under a ranked story sits right after it. Used to rank the whole backlog (`acam-backlog:prioritize-backlog`) and to place one new item (`acam-backlog:user-story`, `acam-backlog:bug`). `<plugin root>` in its commands is the folder holding this file's `skills` folder.
+The rules that order a project's backlog, first = develop next, on the ranking board of `.claude/backlog.json` when the project has one, and set each item's Priority field. Items to rank are the User stories in a free status and the standalone Bugs; a Bug under a ranked story sits right after it. Used to rank the whole backlog (`acam-backlog:prioritize-backlog`) and to place one new item (`acam-backlog:user-story`, `acam-backlog:bug`). `<plugin root>` in its commands is the folder holding this file's `skills` folder.
 
 ## Rules
 
@@ -15,29 +15,24 @@ Start from the existing relations (`DEPENDS ON`/`BLOCKS` in the context file). A
 
 Among items free to go at a rank (every prerequisite above), the one with the most value goes first, weighing in this order:
 
-1. Earliest version: the nearest due date, `MVP` when none has one; items without a version last.
-2. Bugs that break a delivered capability, before new capabilities.
-3. Unlocking: the number of items that depend on it, directly or not.
-4. User value: the cost of today's workaround and the consequence in `Why`.
-5. Completing a usable flow: an item that finishes an Epic's first end-to-end use beats starting a new Epic.
-6. Risk: an item whose `Technical details` hold an unknown or a hard constraint goes earlier, so surprises surface early.
+1. Highest priority (Priority).
+2. Earliest version; items without a version last.
+3. Bugs before new capabilities.
+4. Unlocking: the number of items that depend on it, directly or not.
+5. User value: the cost of today's workaround and the consequence in `Why`.
+6. Completing a usable flow: an item that finishes an Epic's first end-to-end use beats starting a new Epic.
+7. Risk: an item whose `Technical details` hold an unknown or a hard constraint goes earlier, so surprises surface early.
 
 ## Priority
 
-Each ranked item's Priority field follows its rank:
-
-| Priority | Item |
-| --- | --- |
-| Immediate | A Bug that breaks a delivered capability, in the earliest version (Value 1) |
-| High | Any other item in the earliest version |
-| Normal | An item in a later version |
-| Low | An item without a version |
+- **A Bug's priority is its severity and likelihood**, whatever its version or lack of one: it keeps the one it has. When its `Impact` clearly supports another by the scale of `<plugin root>/skills/bug/SKILL.md` (Priority), ranking the whole backlog proposes that one, with the reason in the plan.
+- **A User story's priority follows its version**: High in the earliest version (the nearest due date, `MVP` when none has one), Normal in a later one, Low without a version.
 
 Then raise every prerequisite to the highest priority among the items depending on it, directly or not; `rank` and `place` refuse a prerequisite left lower.
 
 ## Place a new item
 
-Right after creating a User story, or a standalone Bug, place it in the ranking and give it its Priority, instead of leaving it at the bottom. The other items keep their order; the user reviews the placement on the board, or in chat without one.
+Right after creating a User story, or a standalone Bug, place it in the ranking with its Priority, instead of leaving it at the bottom. The other items keep their order; the user reviews the placement on the board, or in chat without one.
 
 1. **Load** with the Bash tool:
    ```bash
@@ -45,8 +40,8 @@ Right after creating a User story, or a standalone Bug, place it in the ranking 
    ```
    Read `<scratchpad>/backlog-ranking.md`: the new item, the items its text touches, and `## Current order` (the board column as it stands, or the priority order without a board).
 2. **Dependencies** of the new item, both ways (Dependencies): what it needs, and which items need it.
-3. **Slot**: below its lowest prerequisite and above its highest dependent; within that range, walking down from the top of the range, above the first item it outranks by Value.
-4. **Priority** of the new item (Priority), and of each prerequisite it raises.
+3. **Priority** of the new item (Priority; a Bug's is the one it was created with), and of each prerequisite it raises.
+4. **Slot**: below its lowest prerequisite and above its highest dependent; within that range, walking down from the top of the range, above the first item it outranks by Value.
 5. **Place**: write `<scratchpad>/place.json`, then run `place`:
    ```json
    {"id": 60, "before": 53, "priorities": {"60": "High", "51": "High"},
