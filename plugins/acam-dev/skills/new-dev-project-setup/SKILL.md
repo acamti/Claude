@@ -60,6 +60,7 @@ The interview recommends one per code base, in the chosen stack's idiom; the use
 Every stack follows these rules, with the community conventions the brief recorded for it. A stack with a section in `<skill dir>/stack-notes.md` follows that section exactly, above both.
 
 - The latest stable SDK and framework, created with the official scaffolder (`dotnet new`, `npm create vite@latest`, `ng new`, `uv init`…). Where none exists, build the minimal standard project files and ask about anything uncertain.
+- With several code bases, run each one's commands in a subshell from its absolute path, `( cd "<absolute path>" && … )` (PowerShell: `Push-Location "<absolute path>"; …; Pop-Location`): the shell's working directory persists between calls, so a bare `cd` lands the next code base inside this one.
 - One project or package per unit of the confirmed tree where the stack has a project unit (`.csproj`, workspace package, Python package); folders under `src/` otherwise.
 - Each source project gets its tests where the stack's convention puts them (`src/<Unit>.Tests`, co-located `*.test.ts`, `tests/`), with test discovery configured to the naming standard of `acam-dev:testing` where the runner allows it.
 - Keep the config files the scaffolder generates in each project.

@@ -48,6 +48,7 @@ Per stack, only what the community standards found in the interview leave open o
 - Vitest: set `test.passWithNoTests: true` in `vite.config.ts`.
 - Playwright: add `--pass-with-no-tests` to the `test:e2e` script; `playwright test` exits with 1 ("No tests found") otherwise.
 - The `react-ts` template of `create-vite` 9 ships oxlint (`.oxlintrc.json`, `lint: oxlint`) as its linter; type-aware linting adds `oxlint-tsgolint` and runs `oxlint --type-aware`.
+- OpenAPI client with TypeScript 7: use Orval (8.57 works with 7.1); `@hey-api/openapi-ts` 0.99 and `openapi-typescript` 7.13 crash with it.
 
 ## ESP-IDF
 
