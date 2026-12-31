@@ -77,7 +77,7 @@ Every stack follows these rules, with the community conventions the brief record
 
 `<Project>/LICENSE`, once for the whole project, holds the brief's license text fetched from `https://raw.githubusercontent.com/spdx/license-list-data/main/text/<SPDX id>.txt`, its copyright line filled with the current year and the copyright holder; when the fetch fails, ask the user for the text. A brief with no license gets no `LICENSE` file.
 
-`<Project>/project-brief.md`, once for the whole project, keeps the brief's topics no other doc owns, one `##` section each: Problem, Users, MVP scope (with what is explicitly later), Milestones (with target dates). The README and CLAUDE.md own the other topics.
+`<Project>/project-brief.md`, once for the whole project, keeps the brief's topics no other doc owns, one `##` section each: Problem, Users, Scope (with what is out of it), Target date (when there is one). The README and CLAUDE.md own the other topics.
 
 Per code base:
 

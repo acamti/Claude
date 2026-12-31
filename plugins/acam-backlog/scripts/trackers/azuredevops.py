@@ -1,12 +1,10 @@
 """Azure DevOps backend: the tracker primitives over the REST API 7.1, on the project of .claude/backlog.json (config.py).
 
 Items come back in the plugin's concepts and go out in the tracker's names (mapping: shared/config.md); any other
-name (a free state, a version) passes unchanged. Versions are the project's iterations; priorities are the
-Priority field's values 1-4; descriptions and comments are stored as Markdown; the board order is the Stack Rank
-field. An item is a dict: id, type, subject, status, priority, parent, versions, description, updated, start, finish.
+name (a free state) passes unchanged. Priorities are the Priority field's values 1-4; descriptions and comments are
+stored as Markdown; the board order is the Stack Rank field. An item is a dict: id, type, subject, status, priority, parent, description, updated, start, finish.
 """
 import base64
-import datetime
 import json
 import sys
 import time
@@ -24,7 +22,7 @@ RANK_STEP = 1000  # gap between Stack Rank values written by order, so a later d
 HTTP_TIMEOUT = 60  # seconds per request: a batch of 200 items takes a few; an unreachable host fails instead of hanging
 ERROR_SHOWN = 1000  # characters of an error response shown: enough for the service's message, short in chat
 F = {"type": "System.WorkItemType", "subject": "System.Title", "status": "System.State",
-     "priority": "Microsoft.VSTS.Common.Priority", "version": "System.IterationPath",
+     "priority": "Microsoft.VSTS.Common.Priority",
      "description": "System.Description", "updated": "System.ChangedDate", "rank": "Microsoft.VSTS.Common.StackRank",
      "start": "Microsoft.VSTS.Scheduling.StartDate", "finish": "Microsoft.VSTS.Scheduling.FinishDate"}
 PARENT = "System.LinkTypes.Hierarchy-Reverse"
@@ -121,13 +119,11 @@ def _item(w):
     f = w["fields"]
     relations = w.get("relations") or []
     parent = next((_id(r["url"]) for r in relations if r["rel"] == PARENT), None)
-    path = f.get(F["version"]) or PROJECT
-    version = path.split("\\", 1)[1] if "\\" in path else None
     priority = f.get(F["priority"])
     return {"id": w["id"], "type": _concept("types", f[F["type"]]), "subject": f[F["subject"]],
             "status": _concept("statuses", f[F["status"]]),
             "priority": _concept("priorities", str(priority)) if priority is not None else "Normal",
-            "parent": parent, "versions": [version] if version else [], "description": f.get(F["description"]) or "",
+            "parent": parent, "description": f.get(F["description"]) or "",
             "updated": f[F["updated"]], "start": _date(f.get(F["start"])), "finish": _date(f.get(F["finish"])),
             "_rank": f.get(F["rank"]), "_relations": relations}
 
@@ -136,7 +132,7 @@ def _public(i):
     return {k: v for k, v in i.items() if not k.startswith("_")}
 
 
-# --- Project and versions ---------------------------------------------------------------------------------------
+# --- Project ----------------------------------------------------------------------------------------------------
 
 def _project():
     return call("GET", f"projects/{_P}?includeCapabilities=true", scope="")
@@ -163,25 +159,6 @@ def set_description(text):
     return project()["updated"]
 
 
-def _iterations():
-    return call("GET", "wit/classificationnodes/Iterations?$depth=1").get("children", [])
-
-
-def versions():
-    return [{"name": n["name"], "status": "open", "due": _date((n.get("attributes") or {}).get("finishDate")),
-             "description": ""}
-            for n in _iterations()]
-
-
-def create_version(name, due=None, description=""):
-    """An iteration; Azure DevOps dates an iteration by both ends, so a due date also starts it today."""
-    body = {"name": name}
-    if due:
-        body["attributes"] = {"startDate": datetime.date.today().isoformat() + "T00:00:00Z",
-                              "finishDate": f"{due}T00:00:00Z"}
-    call("POST", "wit/classificationnodes/Iterations", body)
-
-
 def _types():
     return {w["name"] for w in call("GET", "wit/workitemtypes")["value"]}
 
@@ -191,13 +168,11 @@ def _states(type_name):
 
 
 def available(kind):
-    """The names an item's status, priority, or version can take (concepts, and the tracker's other names)."""
+    """The names an item's status or priority can take (concepts, and the tracker's other names)."""
     if kind == "statuses":
         found = dict.fromkeys(s for t in NAMES["types"].values() for s in _states(t))
         return [_concept("statuses", s) for s in found]
-    if kind == "priorities":
-        return [_concept("priorities", p) for p in ("1", "2", "3", "4")]
-    return [v["name"] for v in versions()]
+    return [_concept("priorities", p) for p in ("1", "2", "3", "4")]
 
 
 def _check_name(kind, name):
@@ -270,10 +245,6 @@ def _ops(fields):
     return [{"op": "add", "path": f"/fields/{F[k]}", "value": v} for k, v in fields.items()]
 
 
-def _iteration(version):
-    return f"{PROJECT}\\{version}" if version else PROJECT
-
-
 def _relation(rel, target, comment=""):
     value = {"rel": rel, "url": f"{ORG}/_apis/wit/workItems/{target}"}
     if comment:
@@ -281,14 +252,11 @@ def _relation(rel, target, comment=""):
     return {"op": "add", "path": "/relations/-", "value": value}
 
 
-def create(type_name, subject, description, version=None, parent=None):
+def create(type_name, subject, description, parent=None):
     """A new item, priority Normal, without dates."""
     if type_name not in NAMES["types"]:
         sys.exit(f"Type '{type_name}' not found. Available: {', '.join(NAMES['types'])}")
-    if version:
-        _check_name("versions", version)
-    ops = _ops({"subject": subject, "description": description, "priority": int(_name("priorities", "Normal")),
-                "version": _iteration(version)})
+    ops = _ops({"subject": subject, "description": description, "priority": int(_name("priorities", "Normal"))})
     ops.append({"op": "add", "path": f"/multilineFieldsFormat/{F['description']}", "value": "Markdown"})
     if parent:
         ops.append(_relation(PARENT, parent))
@@ -297,7 +265,7 @@ def create(type_name, subject, description, version=None, parent=None):
 
 
 def update(item_id, **fields):
-    """Sets any of subject, description, status, priority, version ("" for none), parent (None for none),
+    """Sets any of subject, description, status, priority, parent (None for none),
     start, finish (ISO dates); returns the updated item."""
     current = _get(item_id)
     values = {}
@@ -309,10 +277,6 @@ def update(item_id, **fields):
         values["status"] = _name("statuses", fields["status"])
     if fields.get("priority"):
         values["priority"] = int(_name("priorities", fields["priority"]))
-    if "version" in fields:
-        if fields["version"]:
-            _check_name("versions", fields["version"])
-        values["version"] = _iteration(fields["version"])
     for key in ("start", "finish"):
         if fields.get(key):
             values[key] = f"{fields[key]}T00:00:00Z"

@@ -15,14 +15,14 @@ from backlog.create import parent_lock, reopen
 
 SNAPSHOTS = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "state") / "claude-backlog" / "snapshots"
 TYPE_ORDER = {"Epic": 0, "User story": 1, "Bug": 2, "Task": 3}
-FIELDS = {"status": "statuses", "priority": "priorities", "version": "versions"}
+FIELDS = {"status": "statuses", "priority": "priorities"}
 
 
 def _block(i, titles_only):
     lock = "" if free(i["status"]) else " · LOCKED"
     parent = f"#{i['parent']}" if i["parent"] else "—"
     lines = [f"=== #{i['id']} [{i['type']}] {i['subject']}",
-             f"status {i['status']}{lock} · priority {i['priority']} · version {', '.join(i['versions']) or '—'} "
+             f"status {i['status']}{lock} · priority {i['priority']} "
              f"· parent {parent} · updated {i['updated'][:10]}"]
     if not titles_only:
         lines += [i["description"].strip(), ""]
@@ -84,8 +84,7 @@ def _boards():
 def load(out_dir, titles_only):
     p = t.project()
     items = t.items()
-    head = [f"# {p['name']} ({p['identifier']}) — {p['url']}", "", p["description"], "",
-            "## Versions"] + [f"- {v['name']} ({v['status']})" for v in t.versions()]
+    head = [f"# {p['name']} ({p['identifier']}) — {p['url']}", "", p["description"]]
     head += ["", "## Boards (cards in display order)"] + (_boards() or ["none"])
     head += ["", f"## Items ({len(items)}) — LOCKED (status {', '.join(CONCEPTS['statuses'])}) = "
                  "ask the user before changing; any other status is free", ""]
@@ -148,7 +147,7 @@ def update(spec, confirmed):
     if blocked:
         sys.exit("NOTHING APPLIED\n" + "\n".join(blocked))
     for c in plan:
-        fields = {k: v for k, v in c.items() if k in ("subject", "description", "version", "parent")}
+        fields = {k: v for k, v in c.items() if k in ("subject", "description", "parent")}
         fields.update({k: c[k] for k in ("status", "priority") if c.get(k)})
         i = t.update(c["id"], **fields)
         snapshot[i["id"]] = i["updated"]

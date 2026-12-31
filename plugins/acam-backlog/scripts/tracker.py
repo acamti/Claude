@@ -9,18 +9,17 @@ Usage: python tracker.py [--config <file>] <verb> ...
     check                                  # config, token, project, mapping: the project's name and URL, then
                                             # each mapped name the tracker lacks (MISSING, exit 1), else MAPPING OK
     describe <description.md>               # replaces the project description
-    versions <versions.json>                # creates the versions missing ([{"name", "due", "description"}])
   New items (epic, user-story, bug, task)
-    context [<epic id>]                     # description, versions, Epics with their stories and Bugs, the Epic's text
+    context [<epic id>]                     # description, Epics with their stories and Bugs, the Epic's text
     create <epic|story|bug|task> <spec.json>
-        spec: one object or a list: {"subject", "description", "version" (optional; a Task takes its parent's),
+        spec: one object or a list: {"subject", "description",
               "parent" (an Epic or story id; required for a Task, none for an Epic),
               "priority" (Low, Normal, High, or Immediate; required for a Bug, Normal by default),
               "confirmed": true only when the user approved a parent in a locked status}
         A Bug under a Closed or Tested story reopens it (REOPENED: story Test failed, its Closed Epic In progress);
         so does moving an open Bug there with update
   Delivery (develop-story, review-story, test-story, deliver-story)
-    show <id>                               # project, type, status, version, parent, URL, description, comments
+    show <id>                               # project, type, status, parent, URL, description, comments
                                             # (deliver-story's **Delivery** ones left out), children
     state <id>                              # status, parent, last Delivery and review comments, open Findings,
                                             # own hold, next work item and its route (known, open; none: a Task
@@ -34,10 +33,11 @@ Usage: python tracker.py [--config <file>] <verb> ...
     changes <out_dir>                       # since the snapshot -> <out_dir>/backlog-changes.md
     update <changes.json> [--confirmed <id>,<id>]   # guarded edits; one refusal applies nothing
     order <id>,<id>,...                     # puts these cards first, in this order, in each board column holding them
-  Ranking (prioritize-backlog)
-    ranking <out_dir>                       # items to rank, dependencies, current order -> <out_dir>/backlog-ranking.md
-    rank <plan.json>                        # priorities, new dependencies, then the whole order
-    place <place.json>                      # priorities, new dependencies, then one item's slot
+  Order (user-story, bug, deliver-story)
+    ranking <out_dir>                       # the backlog's items, dependencies, order -> <out_dir>/backlog-ranking.md
+    place <place.json> [--plan]             # each new item's level, dependencies, and place, the other items
+                                            # keeping theirs; --plan: shows the place and writes nothing
+    next                                    # the items already started, then the backlog's first item
   Migration (migrate-backlog), the import and verify on the destination's --config
     export <dir> [--all]                    # the open work (items not Closed or Rejected, and their ancestors)
                                             # -> <dir>/backlog-export.json, and its summary; --all: every item
@@ -86,7 +86,7 @@ def main(args):
         args = args[2:]
     verb, rest = (args[0], args[1:]) if args else (None, [])
     n = len(rest)
-    if verb in ("init", "check", "describe", "versions"):
+    if verb in ("init", "check", "describe"):
         from backlog import setup
         if verb == "init" and n == 1:
             return setup.init(rest[0])
@@ -94,8 +94,6 @@ def main(args):
             return setup.check()
         if verb == "describe" and n == 1:
             return setup.describe(_text(rest[0]))
-        if verb == "versions" and n == 1:
-            return setup.versions(_json(rest[0]))
     elif verb in ("context", "create"):
         from backlog import create
         if verb == "context" and n <= 1:
@@ -127,12 +125,14 @@ def main(args):
         if verb == "order" and n == 1:
             from trackers import backend
             return backend.order([_id(k) for k in rest[0].split(",")])
-    elif verb in ("ranking", "rank", "place"):
+    elif verb in ("ranking", "place", "next"):
         from backlog import ranking
         if verb == "ranking" and n == 1:
             return ranking.context(rest[0])
-        if verb in ("rank", "place") and n == 1:
-            return getattr(ranking, verb)(_json(rest[0]))
+        if verb == "place" and n in (1, 2) and rest[1:] in ([], ["--plan"]):
+            return ranking.place(_json(rest[0]), rest[1:] == ["--plan"])
+        if verb == "next" and n == 0:
+            return ranking.next_()
     elif verb in ("export", "import", "verify"):
         from backlog import migrate
         if verb == "export" and n in (1, 2) and rest[1:] in ([], ["--all"]):

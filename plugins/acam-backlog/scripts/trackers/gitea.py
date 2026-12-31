@@ -1,8 +1,8 @@
 """Gitea backend: the tracker primitives over Gitea's API v1, on the repository of .claude/backlog.json (config.py).
 
 Items are the repository's issues that carry a type label. Types, statuses, and priorities are exclusive labels
-(`<scope>/<name>`, one scope per kind); any other label of the statuses' scope is a free status. Versions are
-milestones; the project description is a page of the repository's wiki. An item's parent and start date live in a
+(`<scope>/<name>`, one scope per kind); any other label of the statuses' scope is a free status. The project
+description is a page of the repository's wiki. An item's parent and start date live in a
 footer ending its issue's body, behind an HTML comment the scripts write and strip; its finish date is the issue's
 deadline. Closed and Rejected close the issue, any other status reopens it. The board, when set, is a project of
 the repository whose columns each hold statuses; each status change moves a User story's or Bug's card to its
@@ -163,13 +163,11 @@ def _in_scope(kind, label):
 
 
 def available(kind):
-    """The names an item's status, priority, or version can take (concepts, and the repository's other names)."""
-    if kind == "versions":
-        return [m["title"] for m in _milestones()]
+    """The names an item's status or priority can take (concepts, and the repository's other names)."""
     return [_concept(kind, n) for n in _labels() if _in_scope(kind, n)]
 
 
-# --- Project and versions ---------------------------------------------------------------------------------------
+# --- Project ----------------------------------------------------------------------------------------------------
 
 def _repo():
     return call("GET", R)
@@ -196,30 +194,6 @@ def set_description(text):
     else:
         call("POST", f"{R}/wiki/new", body)
     return project()["updated"]
-
-
-def _milestones():
-    return _paged(f"{R}/milestones", {"state": "all"})
-
-
-def _milestone_id(name):
-    found = {m["title"]: m["id"] for m in _milestones()}
-    if name not in found:
-        sys.exit(f"Version '{name}' not found in {REPO}. Available: {', '.join(found) or 'none'}")
-    return found[name]
-
-
-def versions():
-    return [{"name": m["title"], "status": m["state"], "due": (m.get("due_on") or "")[:10] or None,
-             "description": m.get("description") or ""}
-            for m in _milestones()]
-
-
-def create_version(name, due=None, description=""):
-    body = {"title": name, "description": description}
-    if due:
-        body["due_on"] = due + DEADLINE_TIME
-    call("POST", f"{R}/milestones", body)
 
 
 # --- Items --------------------------------------------------------------------------------------------------------
@@ -254,7 +228,6 @@ def _item(issue):
             "status": _concept("statuses", found["statuses"]) if found["statuses"] else "Closed" if closed else NEW,
             "priority": _concept("priorities", found["priorities"]) if found["priorities"] else NORMAL,
             "parent": int(meta["parent"]) if meta.get("parent", "").isdigit() else None,
-            "versions": [issue["milestone"]["title"]] if issue.get("milestone") else [],
             "description": description, "updated": issue["updated_at"],
             "start": meta.get("start"), "finish": (issue.get("due_date") or "")[:10] or None}
 
@@ -301,7 +274,7 @@ def add_comment(item_id, text):
     call("POST", f"{R}/issues/{item_id}/comments", {"body": text})
 
 
-def create(type_name, subject, description, version=None, parent=None):
+def create(type_name, subject, description, parent=None):
     """A new open item, status New, priority Normal, without dates."""
     if type_name not in NAMES["types"]:
         sys.exit(f"Type '{type_name}' not found. Available: {', '.join(NAMES['types'])}")
@@ -309,15 +282,13 @@ def create(type_name, subject, description, version=None, parent=None):
         _issue(parent)
     body = {"title": subject, "body": _body(description, {"parent": parent}),
             "labels": [_label_id("types", type_name), _label_id("statuses", NEW), _label_id("priorities", NORMAL)]}
-    if version:
-        body["milestone"] = _milestone_id(version)
     issue = call("POST", f"{R}/issues", body)
     _place(issue, type_name, NEW)
     return item(issue["number"])
 
 
 def update(item_id, **fields):
-    """Sets any of subject, description, status, priority, version ("" for none), parent (None for none),
+    """Sets any of subject, description, status, priority, parent (None for none),
     start, finish (ISO dates); returns the updated item."""
     issue = _issue(item_id)
     before = _item(issue)
@@ -342,8 +313,6 @@ def update(item_id, **fields):
         edit.update({"body": _body(description, meta), "content_version": issue.get("content_version")})
     if fields.get("finish"):
         edit["due_date"] = fields["finish"] + DEADLINE_TIME
-    if "version" in fields:
-        edit["milestone"] = _milestone_id(fields["version"]) if fields["version"] else 0
     if edit:
         call("PATCH", f"{R}/issues/{item_id}", edit)
     if swap:

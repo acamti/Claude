@@ -1,8 +1,8 @@
 """OpenProject backend: the tracker primitives over API v3, on the project of .claude/backlog.json (config.py).
 
 Items come back in the plugin's concepts and go out in the tracker's names (mapping: shared/config.md); any other
-name (a free status, a version) passes unchanged. An item is a dict: id, type, subject, status, priority, parent,
-versions, description, updated, start, finish.
+name (a free status) passes unchanged. An item is a dict: id, type, subject, status, priority, parent,
+description, updated, start, finish.
 """
 import base64
 import json
@@ -130,9 +130,8 @@ def _types():
 
 
 def available(kind):
-    """The names an item's status, priority, or version can take (concepts, and the tracker's other names)."""
-    path = {"statuses": "/api/v3/statuses", "priorities": "/api/v3/priorities",
-            "versions": f"/api/v3/projects/{PROJECT}/versions"}[kind]
+    """The names an item's status or priority can take (concepts, and the tracker's other names)."""
+    path = {"statuses": "/api/v3/statuses", "priorities": "/api/v3/priorities"}[kind]
     return list(_hrefs(kind, path))
 
 
@@ -145,12 +144,11 @@ def _item(wp):
     return {"id": wp["id"], "type": _concept("types", links["type"]["title"]), "subject": wp["subject"],
             "status": _concept("statuses", links["status"]["title"]),
             "priority": _concept("priorities", links["priority"]["title"]), "parent": _link_id(links.get("parent")),
-            "versions": [v["title"] for v in links.get("targetVersions") or []],
             "description": (wp.get("description") or {}).get("raw") or "", "updated": wp["updatedAt"],
             "start": wp.get("startDate"), "finish": wp.get("dueDate")}
 
 
-# --- Project and versions ---------------------------------------------------------------------------------------
+# --- Project ----------------------------------------------------------------------------------------------------
 
 def project():
     try:
@@ -166,21 +164,6 @@ def project():
 def set_description(text):
     """Returns the project's new updated stamp."""
     return call("PATCH", f"/api/v3/projects/{PROJECT}", {"description": {"raw": text}})["updatedAt"]
-
-
-def versions():
-    return [{"name": v["name"], "status": v["status"], "due": v.get("endDate"),
-             "description": (v.get("description") or {}).get("raw") or ""}
-            for v in _elements(f"/api/v3/projects/{PROJECT}/versions")]
-
-
-def create_version(name, due=None, description=""):
-    pid = call("GET", f"/api/v3/projects/{PROJECT}")["id"]
-    body = {"name": name, "status": "open", "sharing": "none", "description": {"raw": description},
-            "_links": {"definingProject": {"href": f"/api/v3/projects/{pid}"}}}
-    if due:
-        body["endDate"] = due
-    call("POST", "/api/v3/versions", body)
 
 
 # --- Items --------------------------------------------------------------------------------------------------------
@@ -248,12 +231,9 @@ def add_comment(item_id, text):
     call("POST", f"/api/v3/work_packages/{item_id}/activities", {"comment": {"raw": text}})
 
 
-def create(type_name, subject, description, version=None, parent=None):
+def create(type_name, subject, description, parent=None):
     """A new item without dates; an item gets its start date only when it goes In progress."""
     links = {"type": {"href": _href("types", _types(), type_name, f" among the types enabled in project {PROJECT}")}}
-    if version:
-        links["targetVersions"] = [{"href": _href("versions", _hrefs("versions", f"/api/v3/projects/{PROJECT}/versions"),
-                                                  version, f" in project {PROJECT}")}]
     if parent:
         links["parent"] = {"href": f"/api/v3/work_packages/{parent}"}
     wp = call("POST", f"/api/v3/projects/{PROJECT}/work_packages",
@@ -267,7 +247,7 @@ def create(type_name, subject, description, version=None, parent=None):
 
 
 def update(item_id, **fields):
-    """Sets any of subject, description, status, priority, version ("" for none), parent (None for none),
+    """Sets any of subject, description, status, priority, parent (None for none),
     start, finish (ISO dates); returns the updated item."""
     wp = call("GET", f"/api/v3/work_packages/{item_id}")
     body, links = {"lockVersion": wp["lockVersion"]}, {}
@@ -279,10 +259,6 @@ def update(item_id, **fields):
         links["status"] = {"href": _href("statuses", _hrefs("statuses", "/api/v3/statuses"), fields["status"])}
     if fields.get("priority"):
         links["priority"] = {"href": _href("priorities", _hrefs("priorities", "/api/v3/priorities"), fields["priority"])}
-    if "version" in fields:  # targetVersions: the API silently ignores a "version" link
-        found = _hrefs("versions", f"/api/v3/projects/{PROJECT}/versions")
-        links["targetVersions"] = [{"href": _href("versions", found, fields["version"], f" in project {PROJECT}")}] \
-            if fields["version"] else []
     if "parent" in fields:
         links["parent"] = {"href": f"/api/v3/work_packages/{fields['parent']}" if fields["parent"] else None}
     for field, key in (("start", "startDate"), ("finish", "dueDate")):

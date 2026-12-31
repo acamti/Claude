@@ -3,7 +3,7 @@
 
 Items are the repository's issues that carry a type label. Types, statuses, and priorities are labels
 (`<scope>/<name>`, one scope per kind) the scripts keep to one per scope; any other label of the statuses' scope is
-a free status. Versions are milestones; an item's parent is its parent issue (sub-issues), and its dependencies are
+a free status. An item's parent is its parent issue (sub-issues), and its dependencies are
 the issues it is blocked by. Its start and finish dates live in a footer ending its issue's body, behind an HTML
 comment the scripts write and strip. Closed closes the issue as completed, Rejected as not planned, any other status
 reopens it. The project description is a page of the repository's wiki once the wiki has its first page; without
@@ -212,13 +212,11 @@ def _in_scope(kind, label):
 
 
 def available(kind):
-    """The names an item's status, priority, or version can take (concepts, and the repository's other names)."""
-    if kind == "versions":
-        return [m["title"] for m in _milestones()]
+    """The names an item's status or priority can take (concepts, and the repository's other names)."""
     return [_concept(kind, n) for n in _labels() if _in_scope(kind, n)]
 
 
-# --- Project and versions ---------------------------------------------------------------------------------------
+# --- Project ----------------------------------------------------------------------------------------------------
 # The wiki has no API: its page is read and written in a shallow clone of the wiki's git repository, which exists
 # once the wiki's first page is created in the browser.
 
@@ -301,29 +299,6 @@ def set_description(text):
     return project()["updated"]
 
 
-def _milestones():
-    return _paged(f"{R}/milestones", {"state": "all"})
-
-
-def _milestone_number(name):
-    found = {m["title"]: m["number"] for m in _milestones()}
-    if name not in found:
-        sys.exit(f"Version '{name}' not found in {REPO}. Available: {', '.join(found) or 'none'}")
-    return found[name]
-
-
-def versions():
-    return [{"name": m["title"], "status": m["state"], "due": (m.get("due_on") or "")[:10] or None,
-             "description": m.get("description") or ""} for m in _milestones()]
-
-
-def create_version(name, due=None, description=""):
-    body = {"title": name, "description": description}
-    if due:
-        body["due_on"] = due + "T12:00:00Z"  # noon UTC: the date stays the same in every time zone
-    call("POST", f"{R}/milestones", body)
-
-
 # --- Items --------------------------------------------------------------------------------------------------------
 
 def _split(body):
@@ -359,7 +334,6 @@ def _item(issue):
             "status": _concept("statuses", found["statuses"]) if found["statuses"] else "Closed" if closed else NEW,
             "priority": _concept("priorities", found["priorities"]) if found["priorities"] else NORMAL,
             "parent": _parent(issue),
-            "versions": [issue["milestone"]["title"]] if issue.get("milestone") else [],
             "description": description, "updated": issue["updated_at"],
             "start": meta.get("start"), "finish": meta.get("finish")}
 
@@ -417,7 +391,7 @@ def _set_parent(issue, parent, before=None):
         call("POST", f"{R}/issues/{parent}/sub_issues", {"sub_issue_id": issue["id"], "replace_parent": True})
 
 
-def create(type_name, subject, description, version=None, parent=None):
+def create(type_name, subject, description, parent=None):
     """A new open item, status New, priority Normal, without dates."""
     if type_name not in NAMES["types"]:
         sys.exit(f"Type '{type_name}' not found. Available: {', '.join(NAMES['types'])}")
@@ -425,8 +399,6 @@ def create(type_name, subject, description, version=None, parent=None):
         _issue(parent)
     body = {"title": subject, "body": description,
             "labels": [_label("types", type_name), _label("statuses", NEW), _label("priorities", NORMAL)]}
-    if version:
-        body["milestone"] = _milestone_number(version)
     issue = call("POST", f"{R}/issues", body)
     _set_parent(issue, parent)
     _place(issue, type_name, NEW)
@@ -434,7 +406,7 @@ def create(type_name, subject, description, version=None, parent=None):
 
 
 def update(item_id, **fields):
-    """Sets any of subject, description, status, priority, version ("" for none), parent (None for none),
+    """Sets any of subject, description, status, priority, parent (None for none),
     start, finish (ISO dates); returns the updated item."""
     issue = _issue(item_id)
     before = _item(issue)
@@ -455,8 +427,6 @@ def update(item_id, **fields):
             meta[date] = fields[date]
     if "description" in fields or fields.get("start") or fields.get("finish"):
         edit["body"] = _body(description, meta)
-    if "version" in fields:
-        edit["milestone"] = _milestone_number(fields["version"]) if fields["version"] else None
     if "parent" in fields:
         if fields["parent"]:
             _issue(fields["parent"])

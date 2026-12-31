@@ -1,7 +1,7 @@
 ---
 name: deliver-story
-description: "Deliver a user story, or a standalone Bug, of a dev project end to end, unattended: plan it, then loop agents that develop, review, and test it until it is Tested, resuming from its state in the tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo) and git. Use whenever the user asks to develop, deliver, implement, build, code, fix, or work on a story or a Bug (\"develop story #48\", \"deliver #48\", \"fix bug #90\"), run the full pipeline on it, plan it, or resume a delivery."
-argument-hint: <story or Bug id>
+description: "Deliver a user story, or a standalone Bug, of a dev project end to end, unattended: plan it, then loop agents that develop, review, and test it until it is Tested, resuming from its state in the tracker (OpenProject, Azure DevOps, Gitea, GitHub, or files in the repo) and git. Use whenever the user asks to develop, deliver, implement, build, code, fix, or work on a story or a Bug (\"develop story #48\", \"deliver #48\", \"fix bug #90\"), to develop the next item of the backlog (\"develop the next story\", \"continue the backlog\"), run the full pipeline on it, plan it, or resume a delivery."
+argument-hint: "[story or Bug id; the backlog's first item by default]"
 ---
 
 # Deliver story
@@ -10,7 +10,7 @@ Take one item from untouched to Tested with as little of the user as possible: p
 
 ## Hard rules
 
-- **Input: the item's id.** Missing, or neither a `User story` nor a `Bug`: ask the user for it before anything else. A Bug under a `User story`: tell the user and deliver that story, which develops the Bug as one of its children.
+- **Input: the item's id**; without one, the backlog's first item (Default item). Neither a `User story` nor a `Bug`: ask the user for another before anything else. A Bug under a `User story`: tell the user and deliver that story, which develops the Bug as one of its children.
 - **This session orchestrates; agents do the work**, each on the model and effort its definition sets: `acam-backlog:story-ux-designer`, `acam-backlog:story-architect`, and `acam-backlog:story-planner` in Plan (the planner also in Missing routes), then a new background agent per phase, `acam-backlog:story-developer` or `acam-backlog:story-senior-developer`, `acam-backlog:story-reviewer`, `acam-backlog:story-tester`. Never plan, develop, review, or test here, so this session stays small; never run two agents at once (they share the checkout).
 - **Every decision comes from state** (Next step), never from memory of earlier turns, so a stopped run resumes by running this skill again.
 - **The user is needed only for** a planning question, an escalation (Escalate), a preflight failure, or the interview of an item filed from an agent's `NOTE`. Everything else is decided here or by the agents. Once the first developer has started, every question to them is preceded by a notification (Notify) when the project configures one.
@@ -18,11 +18,24 @@ Take one item from untouched to Tested with as little of the user as possible: p
 - The item is never moved to Closed.
 - **Every run keeps a log** (Run log), created right after the item's id is known; a run that misbehaved is diagnosed from its log first. Never log a secret (token, password, `.env` value).
 
+## Default item
+
+The user gave no id: run `next` (Tracker state). The backlog's order is the user's, so its first item is taken as it is, story or Bug, whatever its priority.
+
+- `NEXT` alone: deliver that item; tell the user which one in one line, and go on.
+- `STARTED` lines: ask with `AskUserQuestion` whether to resume one of them (recommended) or start `NEXT`. An item On hold is offered with its status.
+- `WAITS FOR` lines: `NEXT` depends on an item not delivered yet. Ask whether to deliver that prerequisite first (recommended), `FIRST READY`, or `NEXT` anyway.
+- `NOT IN THE ORDER` lines: items the board's backlog column lacks; name them to the user, since none of them can come first.
+- `NEXT none`: the backlog has nothing to start; report it and stop.
+
+One run delivers one item.
+
 ## Tracker state
 
 The commands act on the project of `.claude/backlog.json`; one stopping on that file, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`.
 
 ```bash
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" next                               # no id given: the items already started, then the backlog's first item
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" state <id>                         # compact: status, PARENT, LAST_DELIVERY, LAST_REVIEW, OPEN_FINDINGS, HOLD, NEXT, children (On hold: ANSWERED/WAITING)
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>                          # full text, only when a step needs it (Plan, Escalate)
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <id> <scratchpad>/delivery-<n>.md   # a new name per comment; agents share the scratchpad and post its comment.md
@@ -49,7 +62,6 @@ Log as `orchestrator`, one `add` per step, chained in the same Bash call as the 
 - each status change, comment, branch, Task creation, and notification (with `notify.py`'s output);
 - each escalation and the user's answer;
 - each failed command, with the end of its output.
-
 
 ## Preflight
 

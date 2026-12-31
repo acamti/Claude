@@ -3,20 +3,20 @@
 Claude Code plugin that runs a development project's backlog in its tracker, from a need's writing to its testing.
 
 - **Trackers**: an OpenProject project, an Azure DevOps project, the issues of a Gitea or GitHub repository, or markdown files on a `backlog` branch of the project's own git repository, chosen by the project's `.claude/backlog.json` (format: [shared/config.md](shared/config.md)).
+- **Order**: the backlog is one ordered list of stories and Bugs, the first one developed next. Each new item is placed once: a Bug by its severity and likelihood, a story by its value against its effort, at the place you confirm. After that, only you move it ([shared/placement.md](shared/placement.md)).
 - **Delivery**: a story or a standalone Bug is planned by agents whose questions reach you in chat (UX/UI direction, then architecture, both recorded on the story, then its Tasks; the decisions are committed on its branch), then developed, reviewed, and tested by hand by agents until it is Tested, every step and finding recorded in the tracker. How to develop, review, and test follows the coding practice in context.
 - **Skills**:
 
 | Skill | Covers |
 |---|---|
-| `acam-backlog:backlog-setup` | Tracker configuration, scope, versions, and Epics of a project's backlog (`/acam-backlog:backlog-setup`) |
+| `acam-backlog:backlog-setup` | Tracker configuration, scope, and Epics of a project's backlog (`/acam-backlog:backlog-setup`) |
 | `acam-backlog:epic` | Epics, after an interview |
 | `acam-backlog:user-story` | User stories, after an interview; a feature developed right away, recorded as a closed story |
 | `acam-backlog:bug` | Bugs and design debt |
 | `acam-backlog:task` | Technical Tasks of a story or Bug |
-| `acam-backlog:backlog` | The whole backlog loaded into context, its changes, and edits across it |
+| `acam-backlog:backlog` | The whole backlog loaded into context, its changes, edits across it, and items moved at your request |
 | `acam-backlog:migrate-backlog` | A backlog's open work (or all of it) moved to another tracker, verified, and the project switched to it |
-| `acam-backlog:prioritize-backlog` | Development order by dependencies and value (`/acam-backlog:prioritize-backlog`) |
-| `acam-backlog:deliver-story` | End-to-end delivery of a story or Bug (`/acam-backlog:deliver-story <id>`) |
+| `acam-backlog:deliver-story` | End-to-end delivery of a story or Bug, the backlog's first item by default (`/acam-backlog:deliver-story [id]`) |
 | `acam-backlog:fix-bugs` | Every open Bug of the backlog fixed one after the other by priority, those filed meanwhile included, on one Bug branch or directly on the integration branch (`/acam-backlog:fix-bugs`) |
 | `acam-backlog:develop-story` | Development phase, run by the `story-developer` or `story-senior-developer` agent |
 | `acam-backlog:review-story` | Change review phase, run by the `story-reviewer` agent |
@@ -60,6 +60,11 @@ Claude Code plugin that runs a development project's backlog in its tracker, fro
 3. In the project, run `/acam-backlog:backlog-setup`. Claude asks for the tracker, writes `.claude/backlog.json`, and sets up the backlog.
 
 Without auto-update, `/plugin marketplace update acamti` fetches the latest version.
+
+## Upgrading from 1.x
+
+- The backlog has no versions any more: remove the scope rule naming the `MVP` and `Later` versions from the project's root CLAUDE.md. Versions already in the tracker stay there, unread.
+- `prioritize-backlog` is gone: new items are placed when they are created, and `acam-backlog:backlog` moves the ones you ask for.
 
 ## Notifications
 

@@ -1,8 +1,4 @@
-"""The tracker's side of backlog-setup: the files tracker's init, the configuration check, the project description,
-the versions.
-
-versions.json: [{"name": "MVP", "due": "YYYY-MM-DD or omitted", "description": "..."}]
-"""
+"""The tracker's side of backlog-setup: the files tracker's init, the configuration check, the project description."""
 import sys
 
 from trackers import backend as t
@@ -26,18 +22,3 @@ def check():
 def describe(text):
     t.set_description(text)
     print(f"DESCRIBED {t.project()['url']}")
-
-
-def versions(specs):
-    specs = specs if isinstance(specs, list) else [specs]
-    unnamed = [n for n, v in enumerate(specs) if not (isinstance(v, dict) and v.get("name"))]
-    if unnamed:
-        sys.exit(f"NOTHING CREATED\nversions.json entries {', '.join(map(str, unnamed))} (from 0) need a \"name\": "
-                 f'[{{"name", "due", "description"}}]')
-    present = {v["name"] for v in t.versions()}
-    for v in specs:
-        if v["name"] in present:
-            print(f"VERSION {v['name']} already exists, skipped")
-            continue
-        t.create_version(v["name"], v.get("due"), v.get("description", ""))
-        print(f"VERSION {v['name']}")

@@ -101,7 +101,7 @@ def _item_route(i, findings):
 def show(item_id):
     i = t.item(item_id)
     print(f"PROJECT {t.project()['identifier']}")
-    print(f"#{i['id']} [{i['type']}] {i['subject']} (status {i['status']}, version {', '.join(i['versions']) or 'none'})")
+    print(f"#{i['id']} [{i['type']}] {i['subject']} (status {i['status']})")
     print(_parent_line(i))
     print(f"URL {t.url(i['id'])}")
     print(i["description"])

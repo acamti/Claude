@@ -24,7 +24,7 @@ A new project's map, seeded by `new-dev-project-setup`:
 ```markdown
 - Docs:
   - `README.md` — purpose, setup, commands, folder structure, stack, architecture, conventions
-  - `project-brief.md` — problem, users, MVP scope and what is later, milestones
+  - `project-brief.md` — problem, users, scope and what is out of it, target date if any
   - `docs/adr/` — architecture decisions and why they were taken
 ```
 

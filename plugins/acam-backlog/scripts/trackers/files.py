@@ -367,16 +367,16 @@ def _read(path):
     return {"id": item_id, "type": fields.get("type") or "", "subject": title.removeprefix("# ").strip(),
             "status": fields.get("status") or "New", "priority": fields.get("priority") or "Normal",
             "parent": int(fields["parent"]) if (fields.get("parent") or "").isdigit() else None,
-            "versions": [fields["version"]] if fields.get("version") else [],
             "description": description.strip("\n"), "updated": _stamp(text, fields.get("updated")),
             "start": fields.get("start") or None, "finish": fields.get("finish") or None,
-            "_deps": deps, "_comments": comments, "_path": path}
+            "_deps": deps, "_comments": comments, "_path": path,
+            "_version": fields.get("version") or ""}  # written by hand or by an older release: kept as it is
 
 
 def _write(i):
     fields = {"id": i["id"], "type": i["type"], "status": i["status"], "priority": i["priority"],
-              "version": (i["versions"] or [""])[0], "parent": i["parent"] or "", "start": i["start"] or "",
-              "finish": i["finish"] or "", "updated": _now()}
+              **({"version": i["_version"]} if i.get("_version") else {}), "parent": i["parent"] or "",
+              "start": i["start"] or "", "finish": i["finish"] or "", "updated": _now()}
     parts = [_front(fields), f"\n# {i['subject']}\n\n{i['description'].strip()}\n"]
     if i["_deps"]:
         parts.append(f"\n{MARK.format('dependencies')}\n## {term('Dependencies')}\n\n"
@@ -405,7 +405,7 @@ def _all():
     return found
 
 
-# --- Project and versions -------------------------------------------------------------------------------------
+# --- Project --------------------------------------------------------------------------------------------------
 
 def _project_file():
     path = HOME / "project.md"
@@ -414,23 +414,15 @@ def _project_file():
     text = path.read_text(encoding="utf-8")
     fields, body = _split(text)
     sections = _sections(body)
-    versions = []
-    for line in (sections.get("versions") or [(None, "")])[0][1].splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if line.strip().startswith("|") and len(cells) >= 3 and cells[0] not in ("Version", "") \
-                and not set(cells[0]) <= set("-: "):
-            versions.append({"name": cells[0], "status": cells[1] or "open", "due": cells[2] or None,
-                             "description": cells[3] if len(cells) > 3 else ""})
+    versions = (sections.get("versions") or [(None, "")])[0][1].strip("\n")
     return fields, sections[""][0][1].strip("\n"), versions, text
 
 
-def _write_project(name, description, versions):
-    table = "".join(f"| {v['name']} | {v['status']} | {v.get('due') or ''} | "
-                    f"{(v.get('description') or '').replace('|', '/')} |\n" for v in versions)
-    (HOME / "project.md").write_text(
-        f"---\nname: {name}\nupdated: {_now()}\n---\n\n{description.strip()}\n\n{MARK.format('versions')}\n"
-        f"## Versions\n\n| Version | Status | Due | Description |\n| --- | --- | --- | --- |\n{table}",
-        encoding="utf-8", newline="\n")
+def _write_project(name, description, versions=""):
+    """versions: the text of a versions section an older release wrote, kept as it is."""
+    kept = f"\n{MARK.format('versions')}\n{versions}\n" if versions else ""
+    (HOME / "project.md").write_text(f"---\nname: {name}\nupdated: {_now()}\n---\n\n{description.strip()}\n{kept}",
+                                     encoding="utf-8", newline="\n")
 
 
 def project():
@@ -449,28 +441,12 @@ def set_description(text):
     return project()["updated"]
 
 
-def versions():
-    _start()
-    return [{k: v.get(k) or ("" if k == "description" else None) for k in ("name", "status", "due", "description")}
-            for v in _project_file()[2]]
-
-
-def create_version(name, due=None, description=""):
-    _start()
-    fields, text, found, _ = _project_file()
-    _changed(f"version {name}")
-    _write_project(fields.get("name") or PROJECT, text,
-                   found + [{"name": name, "status": "open", "due": due, "description": description}])
-
-
 def available(kind):
-    """The names an item's status, priority, or version can take."""
+    """The names an item's status or priority can take."""
     _start()
     if kind == "statuses":
         return list(dict.fromkeys(s for _, statuses, _ in _board_columns() for s in statuses))
-    if kind == "priorities":
-        return list(CONCEPTS["priorities"])
-    return [v["name"] for v in versions()]
+    return list(CONCEPTS["priorities"])
 
 
 def _check_name(kind, name):
@@ -520,27 +496,25 @@ def add_comment(item_id, text):
     _write(i)
 
 
-def create(type_name, subject, description, version=None, parent=None):
+def create(type_name, subject, description, parent=None):
     """A new item, status New, priority Normal, without dates."""
     _start()
     if type_name not in FOLDERS:
         sys.exit(f"Type '{type_name}' not found. Available: {', '.join(FOLDERS)}")
-    if version:
-        _check_name("versions", version)
     every = _all()
     if parent and parent not in every:
         sys.exit(f"Parent #{parent} not found in {HOME}")
     new_id = max(every, default=0) + 1
     _changed(f"#{new_id} created")
     i = {"id": new_id, "type": type_name, "subject": subject, "description": description, "status": "New",
-         "priority": "Normal", "versions": [version] if version else [], "parent": parent, "start": None,
+         "priority": "Normal", "parent": parent, "start": None,
          "finish": None, "_deps": [], "_comments": []}
     _write(i)
     return _public(_read(_path(new_id)))
 
 
 def update(item_id, **fields):
-    """Sets any of subject, description, status, priority, version ("" for none), parent (None for none),
+    """Sets any of subject, description, status, priority, parent (None for none),
     start, finish (ISO dates); returns the updated item."""
     _start()
     i = _read(_path(item_id))
@@ -548,18 +522,14 @@ def update(item_id, **fields):
         _check_name("statuses", fields["status"])
     if fields.get("priority"):
         _check_name("priorities", fields["priority"])
-    if fields.get("version"):
-        _check_name("versions", fields["version"])
     if fields.get("parent"):
         _path(fields["parent"])
     for key in ("subject", "description", "status", "priority", "start", "finish"):
         if fields.get(key) is not None and (key in ("subject", "description") or fields[key]):
             i[key] = fields[key]
-    if "version" in fields:
-        i["versions"] = [fields["version"]] if fields["version"] else []
     if "parent" in fields:
         i["parent"] = fields["parent"] or None
-    _changed(f"#{item_id} " + ", ".join(f"{k} {fields[k]}" if k in ("status", "priority", "version") else k
+    _changed(f"#{item_id} " + ", ".join(f"{k} {fields[k]}" if k in ("status", "priority") else k
                                         for k in fields))
     _write(i)
     return _public(_read(_path(item_id)))
@@ -642,9 +612,8 @@ def _write_index():
 
     def walk(key, depth):
         for i in kids.get(key, []):
-            version = f" · {i['versions'][0]}" if i["versions"] else ""
             lines.append(f"{'  ' * depth}- [#{i['id']}]({_relative(i)}) {i['subject']} · {i['type']} · "
-                         f"{i['status']}{version}")
+                         f"{i['status']}")
             walk(i["id"], depth + 1)
     walk(None, 0)
     (HOME / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -707,7 +676,7 @@ def init(name):
     _exclude()
     _lock()
     (HOME / ".gitignore").write_text(".lock\n", encoding="utf-8", newline="\n")
-    _write_project(name, "", [])
+    _write_project(name, "")
     _written.append("init")
     _finish()
     if _has_remote():
@@ -723,7 +692,6 @@ def check():
     missing += [f"MISSING status {s}: no column of {HOME / 'board.md'} lists it" for s in CONCEPTS["statuses"]
                 if s not in statuses]
     every = _all()
-    known = available("versions")
     for k, i in sorted(every.items()):
         where = f"#{k} ({_relative(i)})"
         if i["type"] not in FOLDERS:
@@ -732,8 +700,6 @@ def check():
             missing.append(f"BROKEN {where}: status '{i['status']}' in no board column")
         if i["priority"] not in CONCEPTS["priorities"]:
             missing.append(f"BROKEN {where}: priority '{i['priority']}'")
-        if i["versions"] and i["versions"][0] not in known:
-            missing.append(f"BROKEN {where}: version '{i['versions'][0]}' not in project.md")
         if i["parent"] and i["parent"] not in every:
             missing.append(f"BROKEN {where}: parent #{i['parent']} not found")
         missing += [f"BROKEN {where}: depends on #{a}, not found" for a, _ in i["_deps"] if a not in every]

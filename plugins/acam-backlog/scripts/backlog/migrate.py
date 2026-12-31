@@ -5,9 +5,9 @@ A run acts on one tracker (config.py), so the source and the destination are sep
 source's configuration, the import and the verification on the destination's, given with tracker.py --config until
 the project switches to it.
 
-<dir>/backlog-export.json: the project description, versions, items with their comments, dependencies with their
+<dir>/backlog-export.json: the project description, items with their comments, dependencies with their
 reasons, and the ranking board's columns, in the plugin's concepts. By default it holds the open work: the items
-not resolved (Closed, Rejected) and their ancestors, the versions open or used by them; the other items stay in the
+not resolved (Closed, Rejected) and their ancestors; the other items stay in the
 source, listed with their URLs, which references to them link to. --all exports every item. Comments the tracker writes itself are left
 out, and so are Gitea's and GitHub's dependency-reason comments, which come back as the dependencies' reasons.
 
@@ -34,7 +34,6 @@ REF = re.compile(r"(?<![\w&#/])(#{1,3})(\d+)\b")  # #12, ##12, ###12; not &#12; 
 SHOWN = 120  # characters of a differing value shown by verify
 LISTED = 20  # ids listed on a summary line; the count gives the rest
 RESOLVED = {"Closed", "Rejected"}  # work that is over; Tested still awaits the user's review
-CLOSED_VERSION = {"closed", "locked"}  # a version's statuses once its work is over (OpenProject locks some)
 
 
 def _save(path, data):
@@ -102,7 +101,7 @@ def export(folder, everything=False):
         own = {_norm(reason_comment(a, r)) for (k, a), r in relations.items() if k == i["id"] and r} \
             if reason_comment else set()
         notes = [c for c in t.comments(i["id"]) if _norm(c["text"]) not in own]
-        items.append({**{k: i[k] for k in ("id", "type", "subject", "status", "priority", "parent", "versions",
+        items.append({**{k: i[k] for k in ("id", "type", "subject", "status", "priority", "parent",
                                            "description", "start", "finish")},
                       "url": t.url(i["id"]), "comments": [{"text": c["text"], "created": c.get("created"),
                                                            "author": c.get("author")} for c in notes]})
@@ -112,14 +111,12 @@ def export(folder, everything=False):
             warnings.append(f"TYPE #{i['id']} is a {i['type']}: no tracker of the plugin takes it; change its type")
         if i["parent"] and i["parent"] not in ids:
             warnings.append(f"PARENT #{i['id']}: parent #{i['parent']} is no backlog item; the item moves without it")
-    used = {v for i in items for v in i["versions"]}
     board = _board()
     for c in (board or {"columns": []})["columns"]:
         c["cards"] = [k for k in c["cards"] if k in kept]
     data = {"format": FORMAT, "source": source, "scope": "all" if everything else "open",
             "exported": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "description": t.project()["description"],
-            "versions": [v for v in t.versions() if everything or v["name"] in used or v["status"] not in CLOSED_VERSION],
             "items": items,
             "dependencies": [{"item": k, "after": a, "reason": r} for (k, a), r in sorted(relations.items())
                              if k in kept and a in kept],
@@ -143,8 +140,6 @@ def _summary(data):
     locked = [i["id"] for i in items if i["status"] in CONCEPTS["statuses"]]
     print(f"LOCKED {len(locked)}" + (": " + ", ".join(f"#{k}" for k in locked[:LISTED])
                                      + (" …" if len(locked) > LISTED else "") if locked else ""))
-    print(f"VERSIONS {len(data['versions'])}" + (": " + ", ".join(v["name"] for v in data["versions"])
-                                                 if data["versions"] else ""))
     print(f"DATED {sum(bool(i['start'] or i['finish']) for i in items)}")
     print(f"COMMENTS {sum(len(i['comments']) for i in items)}")
     print(f"DEPENDENCIES {len(data['dependencies'])} ({sum(bool(d['reason']) for d in data['dependencies'])} with a reason)")
@@ -227,30 +222,21 @@ class Migration:
         self.urls = {}
 
     def _rename(self):
-        """Applies <dir>/backlog-names.json: {"statuses"|"priorities"|"versions": {"<source name>": "<destination
-        name>"}}, for names the destination lacks; a version renamed to null is left out, its items without one."""
+        """Applies <dir>/backlog-names.json: {"statuses"|"priorities": {"<source name>": "<destination name>"}},
+        for names the destination lacks."""
         path = self.folder / NAMES
         if not path.is_file():
             return
         names = _read(path, "")
-        unknown = set(names) - {"statuses", "priorities", "versions"}
+        unknown = set(names) - {"statuses", "priorities"}
         if unknown or not all(isinstance(v, dict) for v in names.values()) or None in [
                 *(names.get("statuses") or {}).values(), *(names.get("priorities") or {}).values()]:
-            sys.exit(f'{path}: {{"statuses"|"priorities"|"versions": {{"<source name>": "<destination name>"}}}}, '
-                     f'a version only renamed to null')
-        statuses, priorities, versions = (names.get(k) or {} for k in ("statuses", "priorities", "versions"))
+            sys.exit(f'{path}: {{"statuses"|"priorities": {{"<source name>": "<destination name>"}}}}')
+        statuses, priorities = (names.get(k) or {} for k in ("statuses", "priorities"))
         for i in self.data["items"]:
             i["status"] = statuses.get(i["status"], i["status"])
             i["priority"] = priorities.get(i["priority"], i["priority"])
-            i["versions"] = [versions.get(v, v) for v in i["versions"] if versions.get(v, v) is not None]
-        renamed = {}
-        for v in self.data["versions"]:
-            name = versions.get(v["name"], v["name"])
-            if name is not None:
-                renamed.setdefault(name, {**v, "name": name})
-        self.data["versions"] = list(renamed.values())
-        print("RENAMED " + "; ".join(f"{a} -> {b if b is not None else 'left out'}"
-                                     for kind in (statuses, priorities, versions) for a, b in kind.items()))
+        print("RENAMED " + "; ".join(f"{a} -> {b}" for kind in (statuses, priorities) for a, b in kind.items()))
 
     def save_map(self):
         _save(self.folder / MAP, {"source": self.data["source"], "destination": self.destination,
@@ -279,7 +265,7 @@ class Migration:
     def fields(self, i):
         """The item's fields in the destination."""
         return {"subject": i["subject"], "description": self.text(i["description"]), "status": i["status"],
-                "priority": i["priority"], "version": (i["versions"] or [""])[0],
+                "priority": i["priority"],
                 "parent": self.map.get(i["parent"]) if i["parent"] else None,
                 "start": i["start"] or None, "finish": i["finish"] or None}
 
@@ -366,25 +352,18 @@ def import_(folder, plan_only=False):
     if plan_only:
         _summary(m.data)
         todo = [k for k in m.creation_order() if k not in m.map]
-        existing = {v["name"] for v in t.versions()}
         print(f"PLAN create {len(todo)} items ({len(m.map)} already imported), "
-              f"{sum(v['name'] not in existing for v in m.data['versions'])} versions; then fields, comments, "
-              f"dependencies, description, board order")
+              f"then fields, comments, dependencies, description, board order")
         for line in _unresolved(m.data):
             print(line)
         return
-    existing = {v["name"] for v in t.versions()}
-    for v in m.data["versions"]:
-        if v["name"] not in existing:
-            t.create_version(v["name"], v.get("due"), v.get("description") or "")
-            print(f"VERSION {v['name']}")
     for k in m.creation_order():
         if k in m.map:
             continue
         i = m.items[k]
         m.refresh_urls()
         f = m.fields(i)
-        created = t.create(i["type"], i["subject"], f["description"], f["version"] or None, f["parent"])
+        created = t.create(i["type"], i["subject"], f["description"], f["parent"])
         m.map[k] = created["id"]
         m.save_map()
         print(f"CREATED #{k} -> #{created['id']} [{i['type']}] {i['subject']}")
@@ -429,7 +408,6 @@ def import_(folder, plan_only=False):
 def _differences(wanted, found):
     """{field: (wanted, found)} of the fields the destination item lacks. A date the source lacks is the
     destination's to set: OpenProject dates a parent from its children."""
-    found = {**found, "version": (found["versions"] or [""])[0]}
     differ = {}
     for key, value in wanted.items():
         if key in ("start", "finish") and not value:
@@ -511,13 +489,6 @@ def _verify(m):
         elif _norm(have[pair]) != _norm(m.text(d["reason"])):
             lines.append(f"DIFF dependency #{pair[0]} after #{pair[1]} reason: {_short(m.text(d['reason']))} "
                          f"expected, {_short(have[pair])} found")
-    found_versions = {v["name"]: v for v in t.versions()}
-    for v in m.data["versions"]:
-        if v["name"] not in found_versions:
-            lines.append(f"DIFF version {v['name']} missing")
-        elif (v.get("due") or None) != (found_versions[v["name"]].get("due") or None):
-            lines.append(f"DIFF version {v['name']} due: {v.get('due')} expected, "
-                         f"{found_versions[v['name']].get('due')} found")
     if _norm(m.text(m.data["description"])) != _norm(t.project()["description"]):
         lines.append("DIFF project description")
     lines += _order_differences(m)
@@ -527,7 +498,7 @@ def _verify(m):
         print(f"DIFFERENCES {len(lines)}")
         return 1
     print(f"VERIFIED {len(m.map)} items, {comments} comments, {len(m.data['dependencies'])} dependencies, "
-          f"{len(m.data['versions'])} versions, description, board order — {m.folder / MAP_TABLE}")
+          f"description, board order — {m.folder / MAP_TABLE}")
     return 0
 
 

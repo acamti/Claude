@@ -6,7 +6,7 @@ CONCEPTS = {
     "statuses": ["In progress", "Developed", "In testing", "Tested", "Test failed", "On hold", "Closed", "Rejected"],
     "priorities": ["Low", "Normal", "High", "Immediate"],  # lowest first
 }
-LABEL = {"types": "Type", "statuses": "Status", "priorities": "Priority", "versions": "Version"}
+LABEL = {"types": "Type", "statuses": "Status", "priorities": "Priority"}
 # A Task may be added under a parent in any status except these.
 TASK_PARENT_LOCKED = {"Closed", "Rejected"}
 # The statuses that finish a work item.

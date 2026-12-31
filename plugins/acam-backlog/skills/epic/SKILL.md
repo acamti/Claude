@@ -12,7 +12,7 @@ Write Epics that frame an area of capability: who it serves, the outcome it aims
 - **All Epic content is in the project's language** (`${CLAUDE_PLUGIN_ROOT}/shared/language.md`): subject and description. The item's type stays `Epic`.
 - **Interview until the Epic passes the Good-enough check.** Go back to the user as many rounds as needed; write only what the user confirmed or a source backs.
 - **An Epic never says how to build it.** It holds outcomes, scope, facts, and constraints. Designs, architecture, and solution choices belong to the people building it.
-- Stories carry the target versions, since they are prioritized one by one and an Epic may span several versions. Set a version on an Epic only when the user asks.
+- An Epic has no place in the backlog's order: its stories are placed there one by one.
 - **Once the interview passes the Good-enough check, create the Epic in the tracker without asking for approval.** The user reviews and edits it there; the full text never goes in the chat.
 - Changing an existing Epic goes through `acam-backlog:backlog`: its stories may need the change too, and its status may lock it.
 
@@ -95,11 +95,11 @@ Subject: a short noun phrase naming the area (`Commit preparation`).
 The commands act on the project of `.claude/backlog.json`; one stopping on that file, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`.
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context                              # project description, versions, Epics and their stories
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context                              # project description, Epics and their stories
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create epic <scratchpad>/epic.json    # creates the Epic
 ```
 
-`epic.json`; `version` only when the user asks for one:
+`epic.json`:
 
 ```json
 {"subject": "...", "description": "..."}

@@ -122,9 +122,9 @@ The route's word is written as its entry in `shared/language.md`'s table, first 
 The commands act on the project of `.claude/backlog.json`; one stopping on that file, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`.
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>                             # an item's text, status, version, parent, URL, children
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" show <id>                             # an item's text, status, parent, URL, children
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context [<epic id>]                   # the project's description, every Epic with its stories' and Bugs' subjects, the given Epic's text
-python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create task <scratchpad>/tasks.json   # creates the Tasks, each in its parent's version
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create task <scratchpad>/tasks.json   # creates the Tasks
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <id> <scratchpad>/<name>.md   # posts a review comment; a new name per comment
 ```
 

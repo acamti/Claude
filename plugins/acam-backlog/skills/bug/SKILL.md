@@ -16,7 +16,7 @@ Write Bugs anyone can reproduce: a starting point, steps, the actual outcome, an
 - **The Bug describes the divergence**, and the cause when the evidence shows it (`Additional information`). Its Tasks hold the correction. Design debt's `Expected result` states the target shape (which units, what each owns, what goes away), never the steps to reach it.
 - One Bug = one divergence. Split a report showing several. A branch review is the exception: `acam-backlog:review-story` files all its findings in one Bug, in its own format.
 - **Once the interview passes the Good-enough check, create the Bug in the tracker and place it in the backlog without asking for approval.** The user reviews and edits it there; the full text never goes in the chat.
-- **A Bug goes under an Epic in a locked status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`) only with the user's approval**: `create` refuses it until the JSON has `"confirmed": true`. A Bug found while a story is delivered and linked to it (Ownership in the backlog rules) goes under that story instead, already approved; its version and parent come from the calling skill. On a standalone Bug they post their findings as a comment on it, in their own format. A Bug added under a Closed or Tested story reopens the story (`create` sets it to Test failed, and its Closed Epic to In progress), since only a story's delivery fixes its Bugs: say so when asking for the approval, and tell the user to deliver the story again. Changing an existing Bug goes through `acam-backlog:backlog`.
+- **A Bug goes under an Epic in a locked status (`${CLAUDE_PLUGIN_ROOT}/shared/config.md`) only with the user's approval**: `create` refuses it until the JSON has `"confirmed": true`. A Bug found while a story is delivered and linked to it (Ownership in the backlog rules) goes under that story instead, already approved; its parent comes from the calling skill. On a standalone Bug they post their findings as a comment on it, in their own format. A Bug added under a Closed or Tested story reopens the story (`create` sets it to Test failed, and its Closed Epic to In progress), since only a story's delivery fixes its Bugs: say so when asking for the approval, and tell the user to deliver the story again. Changing an existing Bug goes through `acam-backlog:backlog`.
 
 ## Sources
 
@@ -32,10 +32,10 @@ Sources for the expected outcome: a story's acceptance criterion, a spec or doc,
 ## Procedure
 
 1. **Gather** evidence: reproduce it yourself when you can (run the steps, read the code, run a test; for design debt, locate every place the steps touch), and collect exact messages, logs, versions, commits. Find the related story or Epic (`context`, Tracker).
-2. **Interview** the user about what the evidence leaves open, typically: the expected outcome and its source, the impact, how often it happens, the version and Epic to attach it to.
+2. **Interview** the user about what the evidence leaves open, typically: the expected outcome and its source, the impact, how often it happens, the Epic to attach it to.
 3. **Follow up** on every answer that is vague or contradicts the evidence, and on every Good-enough item still failing. Repeat until all pass.
 4. **Create** it with the Bug template and its priority (Priority, Tracker), and give the user its subject, priority, and URL.
-5. **Place** a standalone Bug in the backlog ranking, by the backlog ranking rules: read `${CLAUDE_PLUGIN_ROOT}/skills/prioritize-backlog/ranking.md` and follow its "Place a new item". A Bug under a story follows its story there.
+5. **Place** a standalone Bug in the backlog, without a question: read `${CLAUDE_PLUGIN_ROOT}/shared/placement.md` and follow it, its level being its priority. A Bug under a story is fixed by its story's delivery, so it is never placed.
 
 ## Good-enough check
 
@@ -51,7 +51,7 @@ Sources for the expected outcome: a story's acceptance criterion, a spec or doc,
 
 ## Priority
 
-Every Bug gets its priority when it is created, from the harm it does and how likely someone using the app normally is to meet it. Its version, its parent, and the effort of its fix play no part.
+Every Bug gets its priority when it is created, from the harm it does and how likely someone using the app normally is to meet it. Its parent and the effort of its fix play no part.
 
 | Priority | Bug |
 | --- | --- |
@@ -111,14 +111,14 @@ Description field (CommonMark), headings and labels per `shared/language.md`:
 The commands act on the project of `.claude/backlog.json`; one stopping on that file, its token, or a name: read `${CLAUDE_PLUGIN_ROOT}/shared/config.md`.
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context                            # versions, Epics with their stories and Bugs, to place the Bug
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" context                            # Epics with their stories and Bugs, to place the Bug
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create bug <scratchpad>/bug.json   # creates the Bug
 ```
 
-`bug.json`; `priority` is required: `Low`, `Normal`, `High`, or `Immediate`, in English whatever the project's language; `version` and `parent` (the Epic, or the story being delivered) only when the user or the calling skill chose them; `confirmed`: `true` when the user approved a locked Epic, and on a Bug that `acam-backlog:develop-story`, `acam-backlog:review-story`, or `acam-backlog:test-story` files under the story being delivered:
+`bug.json`; `priority` is required: `Low`, `Normal`, `High`, or `Immediate`, in English whatever the project's language; `parent` (the Epic, or the story being delivered) only when the user or the calling skill chose it; `confirmed`: `true` when the user approved a locked Epic, and on a Bug that `acam-backlog:develop-story`, `acam-backlog:review-story`, or `acam-backlog:test-story` files under the story being delivered:
 
 ```json
-{"subject": "...", "description": "...", "priority": "Normal", "version": "MVP", "parent": 12}
+{"subject": "...", "description": "...", "priority": "Normal", "parent": 12}
 ```
 
 Running `create` twice duplicates the Bug.

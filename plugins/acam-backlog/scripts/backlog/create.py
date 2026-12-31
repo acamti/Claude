@@ -8,11 +8,9 @@ KINDS = {"epic": "Epic", "story": "User story", "bug": "Bug", "task": "Task"}
 
 
 def context(epic_id=None):
-    """Project description, versions, each Epic with its stories and Bugs, and the Epic's full text when given."""
+    """Project description, each Epic with its stories and Bugs, and the Epic's full text when given."""
     print("PROJECT DESCRIPTION")
     print(t.project()["description"])
-    for v in t.versions():
-        print(f"VERSION {v['name']} ({v['status']})")
     every = t.items()
     for e in (i for i in every if i["type"] == "Epic"):
         print(f"EPIC #{e['id']} {e['subject']} ({e['status']})")
@@ -65,10 +63,7 @@ def create(kind, specs):
     if errors:
         sys.exit("NOTHING CREATED\n" + "\n".join(errors))
     for s in specs:
-        version = s.get("version")
-        if kind == "task" and not version:
-            version = next(iter(t.item(s["parent"])["versions"]), None)  # a Task takes its parent's version
-        i = t.create(type_name, s["subject"], s["description"], version, s.get("parent"))
+        i = t.create(type_name, s["subject"], s["description"], s.get("parent"))
         print(f"{kind.upper()} #{i['id']} {i['subject']} {t.url(i['id'])}")
         if s.get("priority") and s["priority"] != i["priority"]:  # after the line above: the item exists if this fails
             t.update(i["id"], priority=s["priority"])

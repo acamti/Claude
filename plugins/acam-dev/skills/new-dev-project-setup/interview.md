@@ -8,7 +8,7 @@ Order: topics 1–8 are the needs the stack is chosen from. Then topic 9 for eve
 |---|---|---|
 | 1 | Identity | Project name (PascalCase), one-sentence purpose |
 | 2 | Problem | The problem the project solves, beyond the one-sentence purpose |
-| 3 | Users & MVP scope | Who uses it and on what (browser, desktop OS, phone, terminal, another system); UI language(s) and i18n; features of the first usable version; what is explicitly later |
+| 3 | Users & scope | Who uses it and on what (browser, desktop OS, phone, terminal, another system); UI language(s) and i18n; the features it covers; what is out of scope |
 | 4 | Participants | Who works on it (the user, Claude, others) and each one's role |
 | 5 | Code bases | How many; each one's role, shape (API, web front end, desktop or mobile app, console app, worker, script…), and `<Spec>` folder name (`Api`, `Web`, `Collector`…) when there are several |
 | 6 | Data | Per code base: storage needed or none; for a database, its engine, new or existing, expected volume, and whether it holds sensitive or personal data |
@@ -18,7 +18,7 @@ Order: topics 1–8 are the needs the stack is chosen from. Then topic 9 for eve
 | 10 | Stack conventions | Per code base, the choices that change scaffolding, per Interviewing in the chosen stack |
 | 11 | Architecture | Per code base: its style (SKILL.md Architecture styles) in the stack's idiom, recommended from the project's size and shape; its units and their references; where a feature's code goes |
 | 12 | License | None (all rights reserved) or a license by SPDX id (MIT, Apache-2.0, GPL-3.0…), and the copyright holder's name |
-| 13 | Timeline & docs language | Milestones with target dates; the language the project's docs are written in |
+| 13 | Timeline & docs language | The target date, if any; the language the project's docs are written in |
 
 ## Recommending the stack
 

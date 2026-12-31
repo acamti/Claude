@@ -15,7 +15,7 @@ Read by backlog-setup, for the locked statuses, and whenever a command stops on 
 
 ## Statuses
 
-The 8 delivery statuses (In progress, Developed, In testing, Tested, Test failed, On hold, Closed, Rejected) **lock** an item: changing it, or adding a story or Bug under it, needs the user's approval, and so does adding a Task under a Closed or Rejected one. Every other status is **free**: an item not started yet, edited without the user's approval and ranked in the backlog.
+The 8 delivery statuses (In progress, Developed, In testing, Tested, Test failed, On hold, Closed, Rejected) **lock** an item: changing it, or adding a story or Bug under it, needs the user's approval, and so does adding a Task under a Closed or Rejected one. Every other status is **free**: an item not started yet, edited without the user's approval and ordered in the backlog.
 
 ## OpenProject
 
@@ -46,9 +46,9 @@ The 8 delivery statuses (In progress, Developed, In testing, Tested, Test failed
 | `openproject.project` | The project's identifier (the `<identifier>` in `/projects/<identifier>`), the project every command acts on |
 | `openproject.token_command` | A command that prints the API token of the account the scripts act as, run in `sh` (Git Bash on Windows) at each script run |
 | `openproject.types`, `statuses`, `priorities` | Every concept the skills use (the keys above, all required) mapped to its name in the tracker, even when identical. The keys are OpenProject 17's default names; `statuses` holds the delivery's statuses (Statuses) |
-| `openproject.board` | Optional. The board the backlog is ranked on; its column holding the most items to rank gets their order. With no board set, ranking sets the priorities and reports the order in chat |
+| `openproject.board` | Optional. The board the backlog is ranked on; its column holding the most items to rank gets their order. With no board set, the backlog follows the priorities, Bugs before stories, then the ids |
 
-The skills and the scripts' arguments, specs, and output use the concepts; the scripts translate to and from the tracker's names. Any other name (a free status, a version) passes unchanged; a tracker name outside the mapping that reads as a concept prints as `<name> (unmapped)`. The same holds for Azure DevOps, Gitea, and GitHub.
+The skills and the scripts' arguments, specs, and output use the concepts; the scripts translate to and from the tracker's names. Any other name (a free status) passes unchanged; a tracker name outside the mapping that reads as a concept prints as `<name> (unmapped)`. The same holds for Azure DevOps, Gitea, and GitHub.
 
 ## Azure DevOps
 
@@ -78,7 +78,7 @@ The skills and the scripts' arguments, specs, and output use the concepts; the s
 | `azuredevops.types`, `statuses`, `priorities` | As OpenProject's. Each status is a state of every mapped type, so the project's process is an inherited one adding the delivery states Agile lacks; priorities are the Priority field's values `1` to `4` |
 | `azuredevops.board` | Optional. The default team's board the backlog is ranked on (`Stories` shows User Stories, and Bugs when the team ranks Bugs with the requirements); its column holding the most items to rank gets their order, kept in the Stack Rank field |
 
-Versions are the project's iterations; descriptions and comments are stored as Markdown.
+Descriptions and comments are stored as Markdown.
 
 ## Gitea
 
@@ -110,7 +110,7 @@ Versions are the project's iterations; descriptions and comments are stored as M
 | `gitea.columns` | Optional. The board's columns, in order, each with the statuses it holds: `{"<column>": ["<status>", ...]}`. By default Backlog (New, Specified, Scheduled), In progress (In progress, Developed, In testing, Test failed), Ready to review (Tested), Blocked (On hold), Completed (Closed, Rejected) |
 | `gitea.wiki_page` | Optional. The wiki page holding the project description, `Backlog` by default |
 
-An item is an issue carrying a type label. `tracker.py init` creates the labels the mapping and the columns name, and the board with its columns, all missing ones only; `check` also needs the repository's issues, issue dependencies, and wiki enabled, and its projects with a board. Versions are milestones; Closed and Rejected close the issue, any other status reopens it; the finish date is the issue's deadline. Gitea has no parent link: an item's parent and start date live in a footer ending its issue's body (`<!-- backlog:meta parent=12 start=2026-12-14 -->`, then `Parent: #12`), which the scripts write and strip together with everything after it. Each status change moves a User story's or Bug's card to its status's column; a dependency's reason is a comment on the dependent issue.
+An item is an issue carrying a type label. `tracker.py init` creates the labels the mapping and the columns name, and the board with its columns, all missing ones only; `check` also needs the repository's issues, issue dependencies, and wiki enabled, and its projects with a board. Closed and Rejected close the issue, any other status reopens it; the finish date is the issue's deadline. Gitea has no parent link: an item's parent and start date live in a footer ending its issue's body (`<!-- backlog:meta parent=12 start=2026-12-14 -->`, then `Parent: #12`), which the scripts write and strip together with everything after it. Each status change moves a User story's or Bug's card to its status's column; a dependency's reason is a comment on the dependent issue.
 
 ## GitHub
 
@@ -141,7 +141,7 @@ An item is an issue carrying a type label. `tracker.py init` creates the labels 
 | `github.columns` | Optional. As Gitea's: the board's columns, each an option of the project's `Status` field |
 | `github.wiki_page` | Optional. The wiki page holding the project description, `Backlog` by default |
 
-An item is an issue carrying a type label. `tracker.py init` creates the labels the mapping and the columns name, and the board linked to the repository with its `Status` columns and a board view, all missing ones only; `check` also needs the repository's issues enabled. Versions are milestones; an item's parent is its parent issue (sub-issues) and its dependencies are the issues it is blocked by, a dependency's reason being a comment on the dependent issue. Closed closes the issue as completed, Rejected as not planned, any other status reopens it. An item's start and finish dates live in a footer ending its issue's body (`<!-- backlog:meta start=2026-12-14 finish=2026-12-20 -->`), which the scripts write and strip together with everything after it. Each status change sets a User story's or Bug's `Status` to its status's column, and takes the card off the board when no column holds the status.
+An item is an issue carrying a type label. `tracker.py init` creates the labels the mapping and the columns name, and the board linked to the repository with its `Status` columns and a board view, all missing ones only; `check` also needs the repository's issues enabled. An item's parent is its parent issue (sub-issues) and its dependencies are the issues it is blocked by, a dependency's reason being a comment on the dependent issue. Closed closes the issue as completed, Rejected as not planned, any other status reopens it. An item's start and finish dates live in a footer ending its issue's body (`<!-- backlog:meta start=2026-12-14 finish=2026-12-20 -->`), which the scripts write and strip together with everything after it. Each status change sets a User story's or Bug's `Status` to its status's column, and takes the card off the board when no column holds the status.
 
 The project description is the wiki page, read and written with git, once the wiki has its first page (created in the browser; a private repository has a wiki on paid plans only). Without one, it is the repository's description: `describe` writes the description's first paragraph there, cut to 350 characters, only while the repository's description is empty, and keeps it otherwise.
 

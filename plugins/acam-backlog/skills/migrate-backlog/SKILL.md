@@ -1,6 +1,6 @@
 ---
 name: migrate-backlog
-description: Move a project's backlog from one tracker to another — OpenProject, Azure DevOps, the issues of a Gitea or GitHub repository, or files on a branch of its repo, any source to any destination — its open work by default (resolved items stay in the old tracker, linked), with statuses, priorities, versions, dates, comments, dependencies, project description, and board order, ids renumbered, the result verified against the source, then switch the project to the new tracker. Use whenever the user asks to migrate, move, transfer, or copy the backlog to another tracker, to leave OpenProject or Azure DevOps, or to put the backlog in Gitea or GitHub issues or in files.
+description: Move a project's backlog from one tracker to another — OpenProject, Azure DevOps, the issues of a Gitea or GitHub repository, or files on a branch of its repo, any source to any destination — its open work by default (resolved items stay in the old tracker, linked), with statuses, priorities, dates, comments, dependencies, project description, and board order, ids renumbered, the result verified against the source, then switch the project to the new tracker. Use whenever the user asks to migrate, move, transfer, or copy the backlog to another tracker, to leave OpenProject or Azure DevOps, or to put the backlog in Gitea or GitHub issues or in files.
 ---
 
 # Migrate backlog
@@ -30,7 +30,7 @@ When the project's `.claude/backlog.json` already names the destination, the sou
 ## Procedure
 
 1. **Destination** — ask the user (`AskUserQuestion`) for the tracker and, as backlog-setup asks them (config.md), its URL, project or `<owner>/<repo>`, token command, and board; the language and `notify` stay the project's. The OpenProject or Azure DevOps project, or the Gitea or GitHub repository, exists: the user creates it. Write `<scratchpad>/destination.json`. With `files`, `gitea`, or `github`, run `--config <scratchpad>/destination.json init "<project name>"`. Run `check` until `MAPPING OK`; each `MISSING` line is fixed in the destination by the user, or in the mapping with them.
-2. **Export** — run `export`. It writes `<scratchpad>/migration/backlog-export.json` and prints the counts (items per type, statuses, priorities, `LOCKED` items, versions, dated items, comments, dependencies, board columns, `LEFT IN THE SOURCE`). Then:
+2. **Export** — run `export`. It writes `<scratchpad>/migration/backlog-export.json` and prints the counts (items per type, statuses, priorities, `LOCKED` items, dated items, comments, dependencies, board columns, `LEFT IN THE SOURCE`). Then:
    - `LEFT EPIC #<id>`: an Epic left behind, not closed, every item in it resolved. When the user wants it moved, they add an open story to it in the source, or choose `--all`; then export again.
    - `TYPE #<id>`: a type outside Epic, User story, Bug, Task: the user changes it in the source, then export again.
    - `UNMAPPED #<id>`: a source name read as a concept outside the mapping: fix the source's mapping, then export again.
@@ -38,9 +38,8 @@ When the project's `.claude/backlog.json` already names the destination, the sou
    - `UNRESOLVED #<n> in …`: a reference to no exported item (another project's item, a pull request), left as written.
 3. **Plan** — run `import --plan`. Each `MISSING status|priority '<name>'` is a name the destination lacks (a free status such as Specified, absent from an Azure DevOps process): the user adds it to the destination, or picks a name for it, which goes in `<scratchpad>/migration/backlog-names.json`; then run `--plan` again until it passes.
    ```json
-   {"statuses": {"Specified": "New"}, "priorities": {}, "versions": {"Iteration 1": null}}
+   {"statuses": {"Specified": "New"}, "priorities": {}}
    ```
-   A version renamed to `null` stays behind and its items get none (a new Azure DevOps project's default iterations).
 4. **Approve** — show the plan in chat and wait for the user's approval: source and destination with their URLs, the counts, the items left in the source and the `LEFT EPIC` lines, the `LOCKED` items (whose statuses the import sets), the renames, the `UNRESOLVED` references, and what stays behind (Gotchas).
 5. **Import** — run `import`. It creates the items, parents first, then sets their fields, posts their comments, adds the dependencies, writes the project description, orders the board, and ends with `verify`. A run that stops (network, token, an error) resumes by running the same command again: `backlog-map.json` keeps each item created.
    - `STATUS FAILED #<id>` (OpenProject): its type's workflow has no path to that status. The user allows the transition or the status for that type in OpenProject's workflows, or picks another status (`backlog-names.json`); then rerun `import`.
@@ -51,8 +50,8 @@ When the project's `.claude/backlog.json` already names the destination, the sou
 
 ## Gotchas
 
-- What moves: the project description, the versions open or used by a moved item (name, due date, description), and per moved item its type, subject, description, status, priority, version, parent, start and finish dates, comments, dependencies on other moved items with their reasons, and its place in its board column.
-- What stays behind: the resolved items (a resolved parent of open work moves, in its status); attachments; history; a version's closed state; issues and pull requests without a type label; a comment's author and date as tracker data: the comment is posted by the destination's token account, ending `_— <author>, <date>_`.
+- What moves: the project description, and per moved item its type, subject, description, status, priority, parent, start and finish dates, comments, dependencies on other moved items with their reasons, and its place in its board column.
+- What stays behind: the resolved items (a resolved parent of open work moves, in its status); attachments; history; versions, milestones, and iterations; issues and pull requests without a type label; a comment's author and date as tracker data: the comment is posted by the destination's token account, ending `_— <author>, <date>_`.
 - References `#<id>`, `##<id>`, `###<id>`, and the source's item URLs in descriptions, comments, and dependency reasons point at the destination's items; one to an item left behind becomes a link to it in the source (a code span `` `#<id>` `` from `files`, whose items have no web address).
 - Texts move as written: a destination configured in another language keeps the source's language (`LANGUAGE` line).
 - OpenProject's own notes (rescheduling a parent, a cleared comment) stay behind. A parent there takes its dates from its children, so dates are compared only where the source has them.
