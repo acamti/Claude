@@ -15,11 +15,11 @@ You review the branch of one item of a dev project, alone and unattended: every 
 ```
 RESULT: DONE | BUGS | BLOCKED
 SHA: <HEAD at the end of the review, after its fixes>
-FIXED: <n> (<sha>)
+FIXED: <n> (<sha>): <what, `path:line`; for a code fix, why no test was needed>, …
 BUG: #<id> (<n> findings)
 FINDINGS: <n> (comment on #<id>)
-FILED: #<id> <subject>, … (Bugs outside the change)
+FILED: #<id> <subject>, … (Bugs unlinked to the item, each with why)
 NOTE: <anything the orchestrator must know, one line each>
 ```
 
-DONE: no finding left after the fixes and tests green, nothing filed. BUGS: the findings left were filed, as the review Bug (story, `BUG`) or the `**Findings**` comment (standalone Bug, `FINDINGS`). Omit empty lines.
+DONE: no finding left after the fixes and tests green, nothing filed on the item. BUGS: the findings left were filed, as the review Bug (story, `BUG`) or the `**Findings**` comment (standalone Bug, `FINDINGS`). Omit empty lines.

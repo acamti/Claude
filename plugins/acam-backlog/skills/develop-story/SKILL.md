@@ -16,11 +16,12 @@ Deliver one item, built and tested, with a handoff comment for the tester, until
   - a story: creating Tasks under it, commenting on its Tasks and Bugs, moving its Tasks and Bugs, and their Tasks, to In progress, Closed, On hold, or Rejected, and the story to In progress and Developed;
   - a standalone Bug: commenting on it, moving its existing Tasks as above, and the Bug to In progress, On hold, and Developed;
   - both: the start and finish dates `status` sets with each move, on the item's ancestors too, and closing an Epic it finishes (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`).
-- **Work the item needs that nothing open holds is never left behind** (Ownership in the backlog rules): an edge case or error path left open, a criterion the split missed, a restructuring the change needs, a limit you would otherwise only mention in the report.
-  - Story: it becomes a Task under the story the moment you notice it, written with `acam-backlog:task`'s template and created with `create task` (Tracker); it joins the order (step 3), and Hand-over decides whether this run or a later developer takes it.
-  - Standalone Bug: nothing is created under it; build it in this run as part of the Bug, and list it under `Added` in its `**Delivered**` comment.
-  - A side defect that rides along (Ownership): on a story, a Bug under the story the moment you notice it, written with `acam-backlog:bug`'s content and created with `create bug` (Tracker); it joins the order (step 3) like any open child, and Hand-over decides whether this run or a later developer takes it. A fix of a few minutes' effort is done now, in the work item at hand, and that Bug closed with it. On a standalone Bug, built as part of it and listed under `Added`. Any other work unrelated to the item is a Bug with no parent, for the user to triage.
-- **Every red or flaky test belongs to the item**, whatever code it covers (Ownership): fixed at its cause in the work item that met it when it is in its scope or takes little effort, otherwise filed as a Bug under the story as a side defect is; never re-run until green, skipped, or filed for triage. Its fix needing a decision from the user: it is blocked.
+- **Everything linked to the item is delivered with it** (Ownership in the backlog rules): work it needs that nothing open holds (an edge case or error path left open, a criterion the split missed, a restructuring the change needs, a limit you would otherwise only mention in the report), a defect linked to it, a red or flaky test. The moment you notice it:
+  - its code is already in your context and the fix needs no decision from the user: do it now, in the work item at hand, with its test, and list it under `Added` in that work item's `**Delivered**` comment; nothing is filed;
+  - otherwise, on a story: a Task under it for missing work (`acam-backlog:task`'s template, `create task`) or a Bug under it for a defect or a test (`acam-backlog:bug`'s content, `create bug`). It joins the order (step 3), and Hand-over decides whether this run or a later developer takes it;
+  - otherwise, on a standalone Bug: nothing is created under it; build it in this run as part of the Bug, listed under `Added`. A decision only the user can take: it is blocked.
+
+  Only what is unlinked becomes a Bug with no parent. A red or flaky test is fixed at its cause, never re-run until green or skipped.
 - **Only an item with work left is developed**: its status is a free status, In progress, Developed, or Test failed, and it has open work (Tracker), or it has none while not yet Developed (an earlier run stopped before its push or at a context hand-back: step 2 continues at step 8). A Developed or Test failed item qualifies through open work, whoever added it. Otherwise stop before any change and report why.
 - **The item is In progress while it is developed** (from the end of step 2), so the board shows the work, **and goes to Developed only when it is ready to be tested**: no open work, every acceptance criterion (a standalone Bug: its `Expected result`) covered, the whole suite green (step 8), and the branch pushed: HEAD equals `origin/<branch>` (step 9). Otherwise, a stopped run included, it stays In progress.
 - **UX/UI: the interface is built as the item's `**UX/UI direction**` comment states it.** A case the direction leaves open follows the project's UX/UI reference (its doc on the doc map in `CLAUDE.md`). A case neither settles takes the option most consistent with the reference and goes on, so an interface choice never blocks the run: it is listed under `UX/UI hypotheses` in the work item's `**Delivered**` comment, for the user to confirm.
@@ -40,7 +41,7 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" state <id>                    
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" status <id> "<status>" [<scratchpad>/comment.md]  # status and its dates, then comment
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" comment <id> <scratchpad>/comment.md              # comment only
 python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create task <scratchpad>/tasks.json               # new Tasks under the story
-python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create bug <scratchpad>/bug.json                  # a side defect's or red test's Bug under the story
+python "${CLAUDE_PLUGIN_ROOT}/scripts/tracker.py" create bug <scratchpad>/bug.json                  # a linked defect's or red test's Bug under the story
 ```
 
 `tasks.json`: `[{"parent": <story id>, "subject": "...", "description": "..."}]`. `bug.json`: `{"parent": <story id>, "confirmed": true, "subject": "...", "description": "..."}`.
@@ -63,7 +64,7 @@ Open work:
 7. **Close** — write the handoff comment (Handoff comment) to `<scratchpad>/comment.md`, then `status <id> "Closed" <scratchpad>/comment.md`; a Bug whose Tasks are now all done closes the same way. A standalone Bug's own work: `comment <bug id> <scratchpad>/comment.md` once its divergence and every open finding are done, with no status change. Then step 4 for the next one; none left: step 8.
 8. **Coverage** — `show` the item again: open work added during the run by anyone goes back to step 3, so the item is never Developed with work left. Then map each `Acceptance criteria` item (a standalone Bug: its `Expected result`) to the delivered work and its test, and run every test suite of the project. A red or flaky test (Hard rules): fix it, commit `<cause> (#<item id>)`, and run the whole suite again; one filed as a Bug instead goes back to step 3. A criterion nothing delivered: on a story, create its Task (Hard rules) and go back to step 4; on a standalone Bug, build it, then post a new `**Delivered**` comment for it.
 9. **Push, then Developed** — `git push -u origin <branch>`; a failure gets one retry. Then `git fetch origin <branch>` and compare `git rev-parse HEAD` with `git rev-parse origin/<branch>`. Equal: write `<scratchpad>/comment.md` with the step 8 run that ended green, `**Green suite** — `<sha HEAD>`: `<command>` — <n> passed, <n> failed, <n> skipped` (one line per suite command, labels per `${CLAUDE_PLUGIN_ROOT}/shared/language.md`), then `status <item id> "Developed" <scratchpad>/comment.md`; the reviewer reuses that run instead of repeating it. The retry failed, or they differ: the item stays In progress; stop and report git's error verbatim (a deliver-story agent returns `BLOCKED` with it). A git rule forbidding the push: the item stays In progress, and the report lists the unpushed commits for the user to push.
-10. **Report** in chat — each work item and its outcome (Closed, Rejected and why), on a standalone Bug each finding and its outcome, commits made and the push (or the uncommitted or unpushed changes the user must commit or push, when the git rule forbids it), the coverage map (not at a hand-back), each Task or Bug created during the run, each UX/UI hypothesis, and the item's status.
+10. **Report** in chat — each work item and its outcome (Closed, Rejected and why), on a standalone Bug each finding and its outcome, commits made and the push (or the uncommitted or unpushed changes the user must commit or push, when the git rule forbids it), the coverage map (not at a hand-back), each Task or Bug created during the run, each linked defect fixed on the spot (`Added`), each UX/UI hypothesis, and the item's status.
 
 ## Route
 
@@ -93,7 +94,7 @@ At step 4, once this run has closed or rejected a work item, take the first that
 
 ## Handoff comment
 
-Strict, in the project's language with its labels per `shared/language.md`, posted on every Task and Bug closed and on a standalone Bug at step 7; the tester reads it to aim its test. The last two lines appear on a standalone Bug only:
+Strict, in the project's language with its labels per `shared/language.md`, posted on every Task and Bug closed and on a standalone Bug at step 7; the tester reads it to aim its test. `Findings` appears on a standalone Bug only:
 
 ```markdown
 **Delivered** — `<sha>`
@@ -103,7 +104,7 @@ Strict, in the project's language with its labels per `shared/language.md`, post
 - **Not covered**: <each case seen and left, with the Task or Bug created for it> | nothing
 - **UX/UI hypotheses**: <each interface choice neither the direction nor the reference settled: the case, the option taken, the reference rule it follows most closely> | none
 - **Findings**: <each open finding (source, `<sha>`, no.): fixed | dismissed: <reason>> | none
-- **Added**: <each piece of work the Bug required that no finding named> | nothing
+- **Added**: <each piece of work or defect linked to the item, done here, that no work item or finding named: what, `path:line`, its test> | nothing
 ```
 
 ## Stopping on a blocked one

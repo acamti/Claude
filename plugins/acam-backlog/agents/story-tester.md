@@ -17,10 +17,10 @@ RESULT: DONE | BUGS | BLOCKED
 SHA: <tested HEAD>
 BUGS: #<id> <subject>, …
 FINDINGS: <n> (comment on #<id>): <title>, …
-FILED: #<id> <subject>, … (Bugs outside the item: tooling, other code)
+FILED: #<id> <subject>, … (Bugs unlinked to the item, each with why)
 HYPOTHESES: <#<id> | finding no. <n>> <the expected behavior assumed>, …
 CHECKS: <n> criterion checks, <n> other checks (<what they tried>)
 NOTE: <anything the orchestrator must know, one line each>
 ```
 
-DONE: nothing filed; the item is Tested, or Test failed when an open child or finding remains. BUGS: findings filed (Bugs under the story, or a `**Findings**` comment on the Bug), the item is Test failed. Omit empty lines.
+DONE: nothing filed on the item; the item is Tested, or Test failed when an open child or finding remains. BUGS: findings filed (Bugs under the story, or a `**Findings**` comment on the Bug), the item is Test failed. Omit empty lines.

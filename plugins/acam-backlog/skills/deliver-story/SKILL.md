@@ -14,7 +14,7 @@ Take one item from untouched to Tested with as little of the user as possible: p
 - **This session orchestrates; agents do the work**, each on the model and effort its definition sets: `acam-backlog:story-ux-designer`, `acam-backlog:story-architect`, and `acam-backlog:story-planner` in Plan (the planner also in Missing routes), then a new background agent per phase, `acam-backlog:story-developer` or `acam-backlog:story-senior-developer`, `acam-backlog:story-reviewer`, `acam-backlog:story-tester`. Never plan, develop, review, or test here, so this session stays small; never run two agents at once (they share the checkout).
 - **Every decision comes from state** (Next step), never from memory of earlier turns, so a stopped run resumes by running this skill again.
 - **The user is needed only for** a planning question, an escalation (Escalate), a preflight failure, or the interview of an item filed from an agent's `NOTE`. Everything else is decided here or by the agents. Once the first developer has started, every question to them is preceded by a notification (Notify) when the project configures one.
-- **Starting this skill approves**: the status moves the agents' skills make, with the dates and Epic closing `status` applies (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`), setting an interrupted In testing item back to Developed, the phase and `**Findings**` comments below, and the notifications (Notify), sent directly through the project's notifier.
+- **Starting this skill approves**: the status moves the agents' skills make, with the dates and Epic closing `status` applies (Dates in `${CLAUDE_PLUGIN_ROOT}/scripts/backlog/delivery.py`), setting an interrupted In testing item back to Developed, the phase and `**Findings**` comments below, filing or moving under the story what is linked to it, and the notifications (Notify), sent directly through the project's notifier.
 - The item is never moved to Closed.
 - **Every run keeps a log** (Run log), created right after the item's id is known; a run that misbehaved is diagnosed from its log first. Never log a secret (token, password, `.env` value).
 
@@ -66,6 +66,7 @@ Read the item with `state`, and its branch (a local or `origin` branch whose nam
 
 | State | Step |
 |---|---|
+| Item Tested, with an open child or `OPEN_FINDINGS` above 0 (filed after its test) | `status <id> "Test failed"`, then Next step |
 | Item Closed, Rejected, or Tested, or On hold with no `HOLD` line (held by the user) | Stop; report its status (Tested: Finish) |
 | Item On hold, `HOLD WAITING` | Escalate |
 | Item On hold, `HOLD ANSWERED` | `status <id> "In progress"`, then Develop |
@@ -93,7 +94,7 @@ Start the agent with the `Agent` tool, `run_in_background: true`, no `model`, an
 | Review | `acam-backlog:story-reviewer` | the same, plus, when `LAST_REVIEW` exists, its outcome: `Previous review: Bug #<id>.`, `Previous review: findings at <sha>.`, or `Previous review: no findings at <sha>.` |
 | Test | `acam-backlog:story-tester` | the same as Develop |
 
-Read its `RESULT` block. Each `NOTE` naming missing work, a limit, or a defect that its `FILED` line doesn't cover: file it now (Ownership in the backlog rules); work the item needs is a Task under a story, or, on a standalone Bug, a comment `**Findings** — delivery · `<sha>`` with one `#### <n>. <title>` block per point, stating what is missing and its source. Comment on the item (Tracker state), then:
+Read its `RESULT` block. Each `NOTE` naming missing work, a limit, or a defect that no line of the report shows filed: file it now by Ownership in the backlog rules, whatever the item's status and even when the agent calls it an edge case. Linked to the item: a Task or Bug under the story, or, on a standalone Bug, a comment `**Findings** — delivery · `<sha>`` with one `#### <n>. <title>` block per point, stating what is missing or wrong and its source. Unlinked: a Bug with no parent. Then check each Bug with no parent the agent's `FILED` line lists: one that its own text shows linked to the item is moved under the story (`acam-backlog:backlog`), or posted as a `**Findings**` comment on the standalone Bug. Comment on the item (Tracker state), then:
 
 - Develop `DONE` → Next step; open work the developer had still left (a child, or a `**Findings**` comment posted before it started): Escalate. `PARTIAL` → Next step; two in a row that closed and rejected nothing: Escalate. `BLOCKED` → Escalate.
 - Review or Test `DONE`/`BUGS` → Next step; the next development is a new round (Tracker state). `BLOCKED` → Escalate.
@@ -110,7 +111,7 @@ Read its `RESULT` block. Each `NOTE` naming missing work, a limit, or a defect t
 
 ## Finish
 
-Notify with the outcome, then report in chat: each round (phase, result, Bugs or findings, fixes made in review), the Tasks and Bugs closed (a standalone Bug: the findings handled), the items filed along the way (Tasks under the story, Bugs left for the user to triage), the UX/UI choices the developers made where neither the direction nor the reference settled them (their `HYPOTHESES`, or after a resume the `UX/UI hypotheses` lines of the `**Delivered**` comments), the hypotheses the tester assumed (its `HYPOTHESES`, or after a resume the findings whose source is `Hypothesis`), its `CHECKS` line, and the item's status. Every hypothesis is for the user to confirm or reject. End with the log's path, and ask them to run `/clear` before their next request, so it starts from a small context.
+Notify with the outcome, then report in chat: each round (phase, result, Bugs or findings, fixes made in review), the Tasks and Bugs closed (a standalone Bug: the findings handled), the items filed along the way (Tasks and Bugs under the story; each unlinked Bug left for the user to triage, with why it is unlinked), the UX/UI choices the developers made where neither the direction nor the reference settled them (their `HYPOTHESES`, or after a resume the `UX/UI hypotheses` lines of the `**Delivered**` comments), the hypotheses the tester assumed (its `HYPOTHESES`, or after a resume the findings whose source is `Hypothesis`), its `CHECKS` line, and the item's status. Every hypothesis is for the user to confirm or reject. End with the log's path, and ask them to run `/clear` before their next request, so it starts from a small context.
 
 ## Notify
 
